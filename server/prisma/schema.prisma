@@ -1,0 +1,195 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  MEMBER
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  FROZEN
+  EXPIRED
+}
+
+enum PaymentMethod {
+  UPI
+  CARD
+  CASH
+}
+
+enum EquipmentStatus {
+  OPERATIONAL
+  NEEDS_REPAIR
+  OUT_OF_ORDER
+}
+
+enum ComplaintSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ComplaintStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+model Gym {
+  id           String   @id @default(uuid())
+  name         String
+  address      String
+  masterQrCode String   @unique
+  maxCapacity  Int      @default(60)
+  isSplitShift Boolean  @default(false)
+  openTime     String   @default("06:00")
+  closeTime    String   @default("22:00")
+  morningOpen  String   @default("06:00")
+  morningClose String   @default("12:00")
+  eveningOpen  String   @default("16:00")
+  eveningClose String   @default("22:00")
+  closedDays   String[] @default(["SUN"])
+  createdAt    DateTime @default(now())
+
+  users         User[]
+  plans         MembershipPlan[]
+  subscriptions Subscription[]
+  attendance    AttendanceLog[]
+  equipment     Equipment[]
+  complaints    Complaint[]
+}
+
+model User {
+  id           String   @id @default(uuid())
+  gymId        String
+  fullName     String
+  email        String   @unique
+  phone        String
+  passwordHash String
+  role         Role     @default(MEMBER)
+  createdAt    DateTime @default(now())
+
+  gym              Gym               @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  subscriptions    Subscription[]
+  attendanceLogs   AttendanceLog[]
+  complaints       Complaint[]
+  complaintUpvotes ComplaintUpvote[]
+
+  @@index([gymId])
+}
+
+model MembershipPlan {
+  id            String  @id @default(uuid())
+  gymId         String
+  name          String
+  billingCycle  String  @default("MONTHLY")
+  durationDays  Int
+  price         Float
+  maxFreezeDays Int     @default(7)
+  isActive      Boolean @default(true)
+
+  gym           Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  subscriptions Subscription[]
+
+  @@index([gymId])
+}
+
+model Subscription {
+  id             String             @id @default(uuid())
+  userId         String
+  gymId          String
+  planId         String
+  startDate      DateTime
+  endDate        DateTime
+  status         SubscriptionStatus @default(ACTIVE)
+  freezeDaysUsed Int                @default(0)
+  frozenAt       DateTime?
+  amountPaid     Float
+  paymentMethod  PaymentMethod      @default(UPI)
+  receiptNumber  String             @unique
+  createdAt      DateTime           @default(now())
+
+  user User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gym  Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  plan MembershipPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([gymId, status])
+  @@index([userId, status])
+}
+
+model AttendanceLog {
+  id              String    @id @default(uuid())
+  userId          String
+  gymId           String
+  checkInTime     DateTime  @default(now())
+  checkOutTime    DateTime?
+  durationMinutes Int?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gym  Gym  @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  @@index([gymId, checkInTime])
+  @@index([gymId, checkOutTime])
+}
+
+model Equipment {
+  id             String          @id @default(uuid())
+  gymId          String
+  name           String
+  category       String
+  imageUrl       String?
+  qrCode         String          @unique
+  purchaseDate   DateTime?
+  status         EquipmentStatus @default(OPERATIONAL)
+  healthScore    Int             @default(100)
+  lastServicedAt DateTime?
+
+  gym        Gym         @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  complaints Complaint[]
+
+  @@index([gymId])
+}
+
+model Complaint {
+  id                String            @id @default(uuid())
+  gymId             String
+  equipmentId       String?
+  reportedById      String
+  title             String
+  description       String
+  imageUrl          String?
+  severity          ComplaintSeverity @default(MEDIUM)
+  priorityScore     Int               @default(50)
+  aiReason          String?
+  recommendedAction String?
+  status            ComplaintStatus   @default(OPEN)
+  upvoteCount       Int               @default(1)
+  createdAt         DateTime          @default(now())
+  resolvedAt        DateTime?
+
+  gym        Gym               @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  equipment  Equipment?        @relation(fields: [equipmentId], references: [id], onDelete: SetNull)
+  reportedBy User              @relation(fields: [reportedById], references: [id], onDelete: Cascade)
+  upvotes    ComplaintUpvote[]
+
+  @@index([gymId, status])
+}
+
+model ComplaintUpvote {
+  id          String   @id @default(uuid())
+  complaintId String
+  userId      String
+  createdAt   DateTime @default(now())
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([complaintId, userId])
+}
