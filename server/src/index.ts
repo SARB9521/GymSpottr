@@ -15,8 +15,31 @@ import { startAttendanceCleanupJobs } from './jobs/attendanceCleanup.js';
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 
+const allowedOrigins = new Set<string>(['http://localhost:5173']);
+if (process.env.CLIENT_URL) {
+  for (const entry of process.env.CLIENT_URL.split(',')) {
+    const trimmed = entry.trim().replace(/\/+$/, '');
+    if (trimmed) allowedOrigins.add(trimmed);
+  }
+}
+
 app.use(compression());
-app.use(cors());
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+      const normalized = origin.trim().replace(/\/+$/, '');
+      if (allowedOrigins.has(normalized)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error(`Origin ${origin} is not allowed by CORS policy.`));
+    },
+  }),
+);
 app.use(express.json({ limit: '5mb' }));
 
 app.get('/api/health', (_req, res) => {
@@ -29,6 +52,21 @@ app.use('/api/memberships', membershipRoutes);
 app.use('/api/facility', facilityRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/gym', gymRoutes);
+
+app.use(
+  (
+    err: Error,
+    _req: express.Request,
+    res: express.Response,
+    next: express.NextFunction,
+  ) => {
+    if (err.message.includes('not allowed by CORS policy')) {
+      res.status(403).json({ error: err.message });
+      return;
+    }
+    next(err);
+  },
+);
 
 // Initialize attendance auto-checkout (>3h) and 23:59 IST daily reset jobs.
 startAttendanceCleanupJobs();
