@@ -1,6 +1,6 @@
 export type Role = 'OWNER' | 'MEMBER';
 export type WeekdayCode = 'MON' | 'TUE' | 'WED' | 'THU' | 'FRI' | 'SAT' | 'SUN';
-export type SubscriptionStatus = 'ACTIVE' | 'FROZEN' | 'EXPIRED';
+export type SubscriptionStatus = 'PENDING' | 'ACTIVE' | 'FROZEN' | 'EXPIRED' | 'REJECTED';
 export type PaymentMethod = 'UPI' | 'CARD' | 'CASH';
 export type BillingCycle = 'MONTHLY' | 'QUARTERLY' | 'YEARLY';
 export type EquipmentStatus = 'OPERATIONAL' | 'NEEDS_REPAIR' | 'OUT_OF_ORDER';
@@ -21,6 +21,10 @@ export interface Gym {
   eveningOpen?: string;
   eveningClose?: string;
   closedDays?: WeekdayCode[];
+  upiId?: string | null;
+  upiPayeeName?: string | null;
+  paymentInstructions?: string | null;
+  paymentQrUrl?: string | null;
   createdAt: string;
 }
 
@@ -60,6 +64,7 @@ export interface Subscription {
   frozenAt: string | null;
   amountPaid: number;
   paymentMethod?: PaymentMethod;
+  utrReference?: string | null;
   receiptNumber: string;
   createdAt: string;
   plan?: MembershipPlan;
@@ -82,6 +87,11 @@ export interface LiveAttendanceResponse {
   maxCapacity: number;
   occupancyPercent: number;
   status: 'QUIET' | 'MODERATE' | 'BUSY' | 'FULL';
+  availability?: {
+    isOpen: boolean;
+    notice: string | null;
+  };
+  timings?: PeakHoursResponse['timings'];
   recentLogs: AttendanceLog[];
 }
 

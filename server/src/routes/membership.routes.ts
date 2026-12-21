@@ -120,7 +120,13 @@ async function handleCreatePlan(req: Request, res: Response): Promise<void> {
           ? maxFreezeDays
           : 7;
 
-    if (typeof price !== 'number' || price < 0 || freezeDays < 0) {
+    if (
+      typeof price !== 'number' ||
+      !Number.isFinite(price) ||
+      price < 0 ||
+      !Number.isFinite(freezeDays) ||
+      freezeDays < 0
+    ) {
       res.status(400).json({
         error: 'Valid non-negative price and freezeDaysAllowed are required.',
       });
@@ -203,11 +209,11 @@ router.patch(
         res.status(400).json({ error: 'Plan name cannot be empty.' });
         return;
       }
-      if (price !== undefined && (typeof price !== 'number' || price < 0)) {
+      if (price !== undefined && (typeof price !== 'number' || !Number.isFinite(price) || price < 0)) {
         res.status(400).json({ error: 'price cannot be negative.' });
         return;
       }
-      if (nextFreeze !== undefined && nextFreeze < 0) {
+      if (nextFreeze !== undefined && (!Number.isFinite(nextFreeze) || nextFreeze < 0)) {
         res.status(400).json({ error: 'freezeDaysAllowed cannot be negative.' });
         return;
       }
@@ -335,11 +341,12 @@ router.get('/subscriptions', authenticate, async (req: Request, res: Response): 
 router.post('/subscribe', authenticate, async (req: Request, res: Response): Promise<void> => {
   try {
     const authUser = req.user!;
-    const { userId, planId, amountPaid, paymentMethod } = req.body as {
+    const { userId, planId, amountPaid, paymentMethod, utrReference } = req.body as {
       userId?: string;
       planId?: string;
       amountPaid?: number;
       paymentMethod?: PaymentMethod;
+      utrReference?: string | null;
     };
 
     if (!planId || !planId.trim()) {
@@ -347,25 +354,18 @@ router.post('/subscribe', authenticate, async (req: Request, res: Response): Pro
       return;
     }
 
-    const targetUserId =
-      authUser.role === 'OWNER' ? (userId?.trim() || authUser.userId) : authUser.userId;
+    const isOwnerRequest = authUser.role === 'OWNER';
+    const targetUserId = isOwnerRequest ? (userId?.trim() || authUser.userId) : authUser.userId;
 
-    if (authUser.role !== 'OWNER' && userId && userId !== authUser.userId) {
+    if (!isOwnerRequest && userId && userId !== authUser.userId) {
       res.status(403).json({ error: 'Members can only subscribe for themselves.' });
       return;
     }
 
     const cleanPlanId = planId.trim();
+    const cleanUtr = utrReference?.trim().slice(0, 64) || null;
 
-    const [recentDuplicate, targetUser, plan, existingActive] = await Promise.all([
-      prisma.subscription.findFirst({
-        where: {
-          userId: targetUserId,
-          planId: cleanPlanId,
-          createdAt: { gte: new Date(Date.now() - 10_000) },
-        },
-        select: { id: true },
-      }),
+    const [targetUser, plan] = await Promise.all([
       prisma.user.findFirst({
         where: { id: targetUserId, gymId: authUser.gymId },
         select: { id: true },
@@ -380,24 +380,7 @@ router.post('/subscribe', authenticate, async (req: Request, res: Response): Pro
           price: true,
         },
       }),
-      prisma.subscription.findFirst({
-        where: {
-          userId: targetUserId,
-          gymId: authUser.gymId,
-          status: 'ACTIVE',
-          endDate: { gt: new Date() },
-        },
-        select: { endDate: true },
-        orderBy: { endDate: 'desc' },
-      }),
     ]);
-
-    if (recentDuplicate) {
-      res.status(409).json({
-        error: 'Duplicate checkout detected. Please wait a few seconds before submitting again.',
-      });
-      return;
-    }
 
     if (!targetUser) {
       res.status(404).json({ error: 'Member not found in this gym.' });
@@ -409,46 +392,225 @@ router.post('/subscribe', authenticate, async (req: Request, res: Response): Pro
       return;
     }
 
-    // Chain validity from existing active subscription endDate using exact calendar months.
-    const startDate = existingActive ? existingActive.endDate : new Date();
-    const resolvedCycle = normalizeBillingCycle(plan.billingCycle, plan.durationDays);
-    const endDate = addCalendarMonths(startDate, CYCLE_META[resolvedCycle].months);
     const paid =
-      typeof amountPaid === 'number' && Number.isFinite(amountPaid) && amountPaid >= 0
+      isOwnerRequest && typeof amountPaid === 'number' && Number.isFinite(amountPaid) && amountPaid >= 0
         ? amountPaid
         : plan.price;
     const normalizedMethod: PaymentMethod =
       paymentMethod && VALID_PAYMENT_METHODS.has(paymentMethod) ? paymentMethod : 'UPI';
     const receiptNumber = await generateReceiptNumber();
+    // Member self-submissions require owner verification (PENDING) before activating.
+    const initialStatus = isOwnerRequest ? 'ACTIVE' : 'PENDING';
+    const resolvedCycle = normalizeBillingCycle(plan.billingCycle, plan.durationDays);
 
-    const subscription = await prisma.subscription.create({
-      data: {
-        userId: targetUser.id,
-        gymId: authUser.gymId,
-        planId: plan.id,
-        startDate,
-        endDate,
-        status: 'ACTIVE',
-        freezeDaysUsed: 0,
-        amountPaid: paid,
-        paymentMethod: normalizedMethod,
-        receiptNumber,
-      },
-      include: {
-        plan: true,
-        user: {
-          select: { id: true, fullName: true, email: true, phone: true, role: true },
+    const txResult = await prisma.$transaction(async (tx) => {
+      const [recentDuplicate, existingActive] = await Promise.all([
+        tx.subscription.findFirst({
+          where: {
+            userId: targetUser.id,
+            planId: plan.id,
+            createdAt: { gte: new Date(Date.now() - 10_000) },
+          },
+          select: { id: true },
+        }),
+        tx.subscription.findFirst({
+          where: {
+            userId: targetUser.id,
+            gymId: authUser.gymId,
+            status: 'ACTIVE',
+            endDate: { gt: new Date() },
+          },
+          select: { endDate: true },
+          orderBy: { endDate: 'desc' },
+        }),
+      ]);
+
+      if (recentDuplicate) {
+        return { kind: 'DUPLICATE' as const };
+      }
+
+      // Chain validity from existing active subscription endDate using exact calendar months.
+      const startDate = existingActive ? existingActive.endDate : new Date();
+      const endDate = addCalendarMonths(startDate, CYCLE_META[resolvedCycle].months);
+
+      const created = await tx.subscription.create({
+        data: {
+          userId: targetUser.id,
+          gymId: authUser.gymId,
+          planId: plan.id,
+          startDate,
+          endDate,
+          status: initialStatus,
+          freezeDaysUsed: 0,
+          amountPaid: paid,
+          paymentMethod: normalizedMethod,
+          utrReference: cleanUtr,
+          receiptNumber,
         },
-        gym: true,
-      },
+        include: {
+          plan: true,
+          user: {
+            select: { id: true, fullName: true, email: true, phone: true, role: true },
+          },
+          gym: true,
+        },
+      });
+
+      return { kind: 'OK' as const, subscription: created };
     });
 
-    res.status(201).json(subscription);
+    if (txResult.kind === 'DUPLICATE') {
+      res.status(409).json({
+        error: 'Duplicate checkout detected. Please wait a few seconds before submitting again.',
+      });
+      return;
+    }
+
+    res.status(201).json(txResult.subscription);
   } catch (error) {
     console.error('subscribe error:', error);
     res.status(500).json({ error: 'Failed to create subscription.' });
   }
 });
+
+/** POST /api/memberships/:id/approve — Owner verifies and activates a PENDING payment request */
+router.post(
+  '/:id/approve',
+  authenticate,
+  requireOwner,
+  async (req: Request, res: Response): Promise<void> => {
+    try {
+      const authUser = req.user!;
+      const subscriptionId = getRouteParam(req.params.id);
+
+      const pendingSub = await prisma.subscription.findFirst({
+        where: { id: subscriptionId, gymId: authUser.gymId },
+        include: {
+          plan: { select: { billingCycle: true, durationDays: true } },
+        },
+      });
+
+      if (!pendingSub) {
+        res.status(404).json({ error: 'Payment request not found.' });
+        return;
+      }
+
+      if (pendingSub.status !== 'PENDING') {
+        res.status(400).json({ error: 'Only pending payment requests can be approved.' });
+        return;
+      }
+
+      const txResult = await prisma.$transaction(async (tx) => {
+        const existingActive = await tx.subscription.findFirst({
+          where: {
+            id: { not: pendingSub.id },
+            userId: pendingSub.userId,
+            gymId: authUser.gymId,
+            status: 'ACTIVE',
+            endDate: { gt: new Date() },
+          },
+          select: { endDate: true },
+          orderBy: { endDate: 'desc' },
+        });
+
+        const startDate = existingActive ? existingActive.endDate : new Date();
+        const resolvedCycle = normalizeBillingCycle(
+          pendingSub.plan.billingCycle,
+          pendingSub.plan.durationDays,
+        );
+        const endDate = addCalendarMonths(startDate, CYCLE_META[resolvedCycle].months);
+
+        const claimed = await tx.subscription.updateMany({
+          where: { id: pendingSub.id, gymId: authUser.gymId, status: 'PENDING' },
+          data: {
+            status: 'ACTIVE',
+            startDate,
+            endDate,
+          },
+        });
+
+        if (claimed.count === 0) {
+          return { kind: 'ALREADY_PROCESSED' as const };
+        }
+
+        const subscription = await tx.subscription.findUniqueOrThrow({
+          where: { id: pendingSub.id },
+          include: {
+            plan: true,
+            user: {
+              select: { id: true, fullName: true, email: true, phone: true, role: true },
+            },
+            gym: true,
+          },
+        });
+
+        return { kind: 'OK' as const, subscription };
+      });
+
+      if (txResult.kind === 'ALREADY_PROCESSED') {
+        res.status(409).json({ error: 'Payment request has already been processed.' });
+        return;
+      }
+
+      res.json({ subscription: txResult.subscription });
+    } catch (error) {
+      console.error('approve subscription error:', error);
+      res.status(500).json({ error: 'Failed to approve payment request.' });
+    }
+  },
+);
+
+/** POST /api/memberships/:id/reject — Owner rejects a PENDING payment request */
+router.post(
+  '/:id/reject',
+  authenticate,
+  requireOwner,
+  async (req: Request, res: Response): Promise<void> => {
+    try {
+      const authUser = req.user!;
+      const subscriptionId = getRouteParam(req.params.id);
+
+      const pendingSub = await prisma.subscription.findFirst({
+        where: { id: subscriptionId, gymId: authUser.gymId },
+      });
+
+      if (!pendingSub) {
+        res.status(404).json({ error: 'Payment request not found.' });
+        return;
+      }
+
+      if (pendingSub.status !== 'PENDING') {
+        res.status(400).json({ error: 'Only pending payment requests can be rejected.' });
+        return;
+      }
+
+      const claimed = await prisma.subscription.updateMany({
+        where: { id: pendingSub.id, gymId: authUser.gymId, status: 'PENDING' },
+        data: { status: 'REJECTED' },
+      });
+
+      if (claimed.count === 0) {
+        res.status(409).json({ error: 'Payment request has already been processed.' });
+        return;
+      }
+
+      const rejected = await prisma.subscription.findUniqueOrThrow({
+        where: { id: pendingSub.id },
+        include: {
+          plan: true,
+          user: {
+            select: { id: true, fullName: true, email: true, phone: true, role: true },
+          },
+        },
+      });
+
+      res.json({ subscription: rejected });
+    } catch (error) {
+      console.error('reject subscription error:', error);
+      res.status(500).json({ error: 'Failed to reject payment request.' });
+    }
+  },
+);
 
 /** POST /api/memberships/:id/freeze */
 router.post('/:id/freeze', authenticate, async (req: Request, res: Response): Promise<void> => {
@@ -471,8 +633,13 @@ router.post('/:id/freeze', authenticate, async (req: Request, res: Response): Pr
       return;
     }
 
-    if (subscription.status === 'EXPIRED' || (subscription.status === 'ACTIVE' && subscription.endDate < new Date())) {
-      res.status(400).json({ error: 'Expired subscriptions cannot be frozen.' });
+    if (
+      subscription.status === 'PENDING' ||
+      subscription.status === 'REJECTED' ||
+      subscription.status === 'EXPIRED' ||
+      (subscription.status === 'ACTIVE' && subscription.endDate < new Date())
+    ) {
+      res.status(400).json({ error: 'Only active or frozen subscriptions can be frozen or resumed.' });
       return;
     }
 

@@ -6,11 +6,13 @@ import {
   Home,
   LayoutDashboard,
   LogOut,
+  Settings,
   Users,
   Wrench,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { BrandLogo } from './BrandLogo.tsx';
+import { InstallAppButton } from './InstallAppButton.tsx';
 
 export function Navbar() {
   const { user, gym, logout } = useAuth();
@@ -70,13 +72,31 @@ export function Navbar() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden text-right lg:block">
-              <p className="text-xs font-medium text-zinc-100">{user?.fullName}</p>
-              <p className="text-[11px] text-zinc-400">
-                {user?.role === 'OWNER' ? 'Owner' : 'Member'}
-              </p>
-            </div>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <InstallAppButton />
+            {user && (
+              <NavLink
+                to={user.role === 'OWNER' ? '/owner/settings' : '/member/settings'}
+                title={user.role === 'OWNER' ? 'Owner Profile & Settings' : 'Member Profile & Settings'}
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 transition ${
+                    isActive
+                      ? 'border-red-500/60 bg-red-600/15 text-white'
+                      : 'border-zinc-800 bg-zinc-900/60 text-zinc-200 hover:border-red-600/40 hover:text-white'
+                  }`
+                }
+              >
+                <div className="hidden text-right lg:block">
+                  <p className="text-xs font-medium leading-tight text-zinc-100">
+                    {user.fullName}
+                  </p>
+                  <p className="text-[11px] leading-tight text-zinc-400">
+                    {user.role === 'OWNER' ? 'Owner' : 'Member'}
+                  </p>
+                </div>
+                <Settings className="h-4 w-4 text-red-400" />
+              </NavLink>
+            )}
 
             <button
               type="button"

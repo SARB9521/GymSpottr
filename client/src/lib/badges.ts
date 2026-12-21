@@ -48,12 +48,16 @@ export function getCrowdBadge(
 
 export function getSubscriptionBadge(status: SubscriptionStatus): string {
   switch (status) {
+    case 'PENDING':
+      return 'border-amber-500/45 bg-amber-500/15 text-amber-300';
     case 'ACTIVE':
-      return 'border-amber-500/35 bg-amber-500/10 text-amber-400';
+      return 'border-emerald-500/35 bg-emerald-500/10 text-emerald-400';
     case 'FROZEN':
       return 'border-sky-500/30 bg-sky-500/10 text-sky-300';
     case 'EXPIRED':
       return 'border-red-500/40 bg-red-600/15 text-red-300';
+    case 'REJECTED':
+      return 'border-zinc-700 bg-zinc-800/80 text-zinc-400';
   }
 }
 
@@ -84,7 +88,7 @@ export function getComplaintStatusBadge(status: ComplaintStatus): string {
 export function getEquipmentStatusBadge(status: EquipmentStatus): string {
   switch (status) {
     case 'OPERATIONAL':
-      return 'border-amber-500/35 bg-amber-500/10 text-amber-400';
+      return 'border-emerald-500/35 bg-emerald-500/10 text-emerald-400';
     case 'NEEDS_REPAIR':
       return 'border-amber-500/40 bg-amber-500/15 text-amber-300';
     case 'OUT_OF_ORDER':
@@ -93,7 +97,7 @@ export function getEquipmentStatusBadge(status: EquipmentStatus): string {
 }
 
 export function getHealthBarClass(score: number): string {
-  if (score >= 75) return 'bg-gradient-to-r from-red-600 to-amber-500';
-  if (score >= 45) return 'bg-amber-400';
-  return 'bg-red-600';
+  if (score >= 80) return 'bg-gradient-to-r from-emerald-600 via-emerald-500 to-green-400';
+  if (score >= 50) return 'bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-400';
+  return 'bg-gradient-to-r from-red-600 via-red-500 to-orange-500';
 }

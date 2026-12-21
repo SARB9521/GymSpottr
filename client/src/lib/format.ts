@@ -77,3 +77,19 @@ export function addCycleMonths(
   result.setDate(Math.min(originalDay, lastDayOfTargetMonth));
   return result;
 }
+
+/** Resolve the app base URL from VITE_APP_URL or current origin without trailing slashes. */
+export function getAppBaseUrl(): string {
+  const configured = import.meta.env.VITE_APP_URL as string | undefined;
+  const trimmed = configured?.trim();
+  const base = trimmed ? trimmed : window.location.origin;
+  return base.replace(/\/+$/, '');
+}
+
+/** Build the QR check-in deep link URL for a gym's master QR / join code. */
+export function buildScanDeepLink(masterQrCode?: string | null): string {
+  const baseUrl = getAppBaseUrl();
+  return masterQrCode
+    ? `${baseUrl}/scan?code=${encodeURIComponent(masterQrCode)}`
+    : `${baseUrl}/scan`;
+}

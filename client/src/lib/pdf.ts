@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import { formatInrNumber, getBillingCycleLabel } from './format.ts';
+import { formatIstDateTime12h } from './timeFormat.ts';
 import type { Gym, Subscription } from '../types/index.ts';
 
 interface ReceiptPdfParams {
@@ -127,7 +128,7 @@ export function downloadReceiptPdf({
   doc.setFontSize(9);
   doc.setTextColor(113, 113, 122);
   doc.text(
-    `Generated on ${new Date().toLocaleString('en-IN')} via GymSpottr · No Excuses. Train Smarter.`,
+    `Generated on ${formatIstDateTime12h(new Date(), { includeYear: true })} IST via GymSpottr · No Excuses. Train Smarter.`,
     105,
     280,
     { align: 'center' },

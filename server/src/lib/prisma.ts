@@ -17,7 +17,17 @@ const pool =
   globalForPrisma.pgPool ??
   new Pool({
     connectionString,
+    max: 10,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 10_000,
   });
+
+if (!globalForPrisma.pgPool) {
+  // Prevent transient idle connection drops from crashing the Node process
+  pool.on('error', (err) => {
+    console.error('[pg pool error]', err.message);
+  });
+}
 
 const adapter = new PrismaPg(pool);
 
@@ -30,6 +40,11 @@ export const prisma =
 if (process.env.NODE_ENV !== 'production') {
   globalForPrisma.pgPool = pool;
   globalForPrisma.prisma = prisma;
+}
+
+export async function disconnectPrisma(): Promise<void> {
+  await prisma.$disconnect();
+  await pool.end();
 }
 
 export default prisma;

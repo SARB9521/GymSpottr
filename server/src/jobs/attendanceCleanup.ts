@@ -1,7 +1,16 @@
 import cron from 'node-cron';
 import { prisma } from '../lib/prisma.js';
+import {
+  buildScheduleSnapshot,
+  resolveAutoCheckoutTime,
+  THREE_HOURS_MS,
+} from '../lib/gymSchedule.js';
+import {
+  setCachedGymSchedule,
+  type GymScheduleSnapshot,
+} from '../lib/gymTimingsCache.js';
 
-export const THREE_HOURS_MS = 3 * 60 * 60 * 1000;
+export { THREE_HOURS_MS };
 
 const IST_DATE_FORMATTER = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Kolkata',
@@ -18,43 +27,99 @@ export function getStartOfTodayIst(referenceDate: Date = new Date()): Date {
   return new Date(`${istDateKey}T00:00:00.000+05:30`);
 }
 
-/**
- * Auto-checks out open AttendanceLog sessions whose checkInTime is older than 3 hours.
- */
-export async function autoCheckoutStaleSessions(): Promise<number> {
-  const nowMs = Date.now();
-  const cutoff = new Date(nowMs - THREE_HOURS_MS);
+async function getSchedulesForGymIds(
+  gymIds: string[],
+): Promise<Map<string, GymScheduleSnapshot>> {
+  const map = new Map<string, GymScheduleSnapshot>();
+  if (gymIds.length === 0) return map;
 
-  const staleLogs = await prisma.attendanceLog.findMany({
+  const uniqueGymIds = Array.from(new Set(gymIds));
+  const gyms = await prisma.gym.findMany({
+    where: { id: { in: uniqueGymIds } },
+    select: {
+      id: true,
+      maxCapacity: true,
+      isSplitShift: true,
+      openTime: true,
+      closeTime: true,
+      morningOpen: true,
+      morningClose: true,
+      eveningOpen: true,
+      eveningClose: true,
+      closedDays: true,
+    },
+  });
+
+  for (const gym of gyms) {
+    const snapshot = buildScheduleSnapshot(gym);
+    setCachedGymSchedule(gym.id, snapshot);
+    map.set(gym.id, snapshot);
+  }
+
+  return map;
+}
+
+/**
+ * Auto-checks out open AttendanceLog sessions that have exceeded 3 hours OR whose
+ * gym shift (e.g., morning shift on a split-shift gym, or closing time) has ended.
+ * Optionally scoped to a single gymId for on-demand consistency in live/scan routes.
+ */
+export async function autoCheckoutStaleSessions(gymId?: string): Promise<number> {
+  const now = new Date();
+
+  const openLogs = await prisma.attendanceLog.findMany({
     where: {
+      ...(gymId ? { gymId } : {}),
       checkOutTime: null,
-      checkInTime: { lt: cutoff },
     },
     select: {
       id: true,
+      gymId: true,
       checkInTime: true,
     },
   });
 
-  if (staleLogs.length === 0) return 0;
+  if (openLogs.length === 0) return 0;
 
-  await prisma.$transaction(
-    staleLogs.map((log) => {
-      const checkOutTime = new Date(log.checkInTime.getTime() + THREE_HOURS_MS);
+  const uniqueGymIds = Array.from(new Set(openLogs.map((l) => l.gymId)));
+  const scheduleMap = await getSchedulesForGymIds(uniqueGymIds);
+
+  const updates: Array<{ id: string; checkOutTime: Date; durationMinutes: number }> = [];
+
+  for (const log of openLogs) {
+    const schedule = scheduleMap.get(log.gymId);
+    let checkOutTime: Date | null = null;
+
+    if (schedule) {
+      checkOutTime = resolveAutoCheckoutTime(log.checkInTime, schedule, now);
+    } else if (now.getTime() - log.checkInTime.getTime() >= THREE_HOURS_MS) {
+      checkOutTime = new Date(log.checkInTime.getTime() + THREE_HOURS_MS);
+    }
+
+    if (checkOutTime) {
       const durationMinutes = Math.max(
         0,
         Math.round((checkOutTime.getTime() - log.checkInTime.getTime()) / 60000),
       );
+      updates.push({ id: log.id, checkOutTime, durationMinutes });
+    }
+  }
 
-      return prisma.attendanceLog.update({
-        where: { id: log.id },
-        data: { checkOutTime, durationMinutes },
-      });
-    }),
+  if (updates.length === 0) return 0;
+
+  await prisma.$transaction(
+    updates.map((u) =>
+      prisma.attendanceLog.update({
+        where: { id: u.id },
+        data: { checkOutTime: u.checkOutTime, durationMinutes: u.durationMinutes },
+      }),
+    ),
   );
 
-  console.log(`[Cron] Auto-checked out ${staleLogs.length} stale attendance session(s) (>3h).`);
-  return staleLogs.length;
+  console.log(
+    `[Cron] Auto-checked out ${updates.length} expired/finished-shift attendance session(s).`,
+  );
+  return updates.length;
 }
 
 /**
@@ -98,7 +163,7 @@ export async function resetEndOfDayAttendance(): Promise<number> {
 }
 
 /**
- * Initializes the 10-minute auto-checkout job and 23:59 IST daily occupancy reset job.
+ * Initializes the 10-minute auto-checkout job (3h & shift-end) and 23:59 IST daily occupancy reset job.
  */
 export function startAttendanceCleanupJobs(): void {
   cron.schedule(

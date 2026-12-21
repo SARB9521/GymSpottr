@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowRight, CheckCircle2, QrCode } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { api, getApiErrorMessage } from '../lib/api.ts';
+import { formatIstTime12h } from '../lib/timeFormat.ts';
 import type { AttendanceLog } from '../types/index.ts';
 
 function parseQrCodeParam(raw: string | null): string {
@@ -73,12 +74,12 @@ export function ScanRedirectPage() {
   const portalHome = user?.role === 'OWNER' ? '/owner' : '/member';
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#070709] px-4 py-12 text-zinc-100">
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#070709] px-4 py-10 text-zinc-100">
       <div className="mb-8">
         <BrandLogo size="lg" />
       </div>
 
-      <div className="w-full max-w-md rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-8 text-center shadow-2xl">
+      <div className="w-full max-w-md rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 text-center shadow-2xl sm:p-8">
         {loading || status === 'scanning' ? (
           <div className="space-y-4">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-red-600/35 bg-red-600/10 text-red-500">
@@ -107,11 +108,11 @@ export function ScanRedirectPage() {
               <div className="flex justify-between py-1">
                 <span className="text-zinc-400">Time</span>
                 <span className="tabular-nums font-medium text-white">
-                  {new Date(
+                  {formatIstTime12h(
                     result.action === 'CHECK_IN'
                       ? result.log.checkInTime
                       : (result.log.checkOutTime ?? result.log.checkInTime),
-                  ).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                  )}
                 </span>
               </div>
               {result.action === 'CHECK_OUT' && (

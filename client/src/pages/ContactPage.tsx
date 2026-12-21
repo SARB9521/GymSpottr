@@ -1,12 +1,15 @@
 import { useCallback, useState, type FormEvent } from 'react';
-import { Clock, Mail, MapPin, Send } from 'lucide-react';
+import { CheckCircle2, Clock, Mail, MapPin, Send } from 'lucide-react';
 import { ToastStack, type ToastItem } from '../components/ToastStack.tsx';
+
+const CONTACT_RECIPIENT_EMAIL = 'sarbjeetsingh2395@gmail.com';
 
 export function ContactPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [clubName, setClubName] = useState('');
   const [message, setMessage] = useState('');
+  const [lastMailtoHref, setLastMailtoHref] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const dismissToast = useCallback((id: string) => {
@@ -15,17 +18,35 @@ export function ContactPage() {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedClub = clubName.trim();
+    const trimmedMessage = message.trim();
+
+    const subject = `GymSpottr Support: ${trimmedClub || trimmedName || 'Club Inquiry'}`;
+    const bodyLines = [
+      `Name: ${trimmedName}`,
+      `Reply Email: ${trimmedEmail}`,
+      `Gym / Club Name: ${trimmedClub || 'Not specified'}`,
+      '',
+      'Message:',
+      trimmedMessage,
+    ];
+    const mailtoHref = `mailto:${CONTACT_RECIPIENT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+    setLastMailtoHref(mailtoHref);
+    window.location.href = mailtoHref;
+
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     setToasts((prev) => [
       ...prev.slice(-2),
       {
         id,
         type: 'success',
-        title: 'Message sent',
-        message: `Thanks ${name || 'there'}. We will reply to ${email} within one business day.`,
+        title: 'Inquiry draft opened',
+        message: `Your email draft is ready for ${trimmedName || trimmedEmail}. Send it in your mail app and we'll reply shortly.`,
       },
     ]);
-    window.setTimeout(() => dismissToast(id), 5000);
+    window.setTimeout(() => dismissToast(id), 6000);
 
     setName('');
     setEmail('');
@@ -138,6 +159,23 @@ export function ContactPage() {
                   className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-sm text-white placeholder-zinc-500 outline-none focus:border-red-600"
                 />
               </div>
+
+              {lastMailtoHref && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                    <span>
+                      Inquiry prepared for our support desk. Didn&apos;t see your email app open?
+                    </span>
+                  </div>
+                  <a
+                    href={lastMailtoHref}
+                    className="font-bold uppercase tracking-wider text-emerald-300 underline underline-offset-4 hover:text-white"
+                  >
+                    Open Email Draft
+                  </a>
+                </div>
+              )}
 
               <button
                 type="submit"

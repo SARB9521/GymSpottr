@@ -97,21 +97,43 @@ export function FeaturesPage() {
               </h3>
             </div>
             <ul className="space-y-2.5 text-xs text-zinc-300">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-red-500" />
-                Live circular occupancy gauge, active member count, and INR revenue KPIs
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
+                <span>
+                  Live circular occupancy gauge, active member count, and INR revenue KPIs
+                </span>
               </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-red-500" />
-                Owner-controlled Monthly, Quarterly, and Yearly plan cycles
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
+                <span>
+                  Owner-controlled Monthly, Quarterly, and Yearly plan cycles with chained renewals
+                </span>
               </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-red-500" />
-                Chained early renewals with UPI, Card, and Desk payment tracking
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
+                <span>
+                  Direct UPI payments (0% gateway fees) with QR upload, UTR verification, and
+                  one-click approval
+                </span>
               </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-red-500" />
-                Equipment QR inventory, visual photo previews, and complaint status triage
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
+                <span>
+                  Split-shift hours &amp; closed days with automated check-in blocking and
+                  shift-end/day-end checkouts
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
+                <span>
+                  Peak-hour traffic analytics and one-click CSV backups (members &amp; check-ins)
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
+                <span>
+                  Equipment QR inventory, visual photo previews, and AI-sorted complaint triage
+                </span>
               </li>
             </ul>
           </div>
@@ -124,21 +146,45 @@ export function FeaturesPage() {
               </h3>
             </div>
             <ul className="space-y-2.5 text-xs text-zinc-300">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-red-500" />
-                6-Day Training Streak Calendar with Sunday Rest Day &amp; streak milestones
+              <li className="flex items-start gap-2">
+                <Activity className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
+                <span>
+                  Live 240° crowd occupancy gauge &amp; 30-day peak-hour traffic chart synced to
+                  club shift timings
+                </span>
               </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-red-500" />
-                Digital pass with freeze-day tracking and INR PDF receipt downloads
+              <li className="flex items-start gap-2">
+                <QrCode className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
+                <span>
+                  Instant Master QR check-in/out (camera scanner or native deep-link) with visit
+                  duration &amp; history
+                </span>
               </li>
-              <li className="flex items-center gap-2">
-                <Wrench className="h-3.5 w-3.5 text-red-500" />
-                Visual equipment picker with duplicate-merged issue reporting and upvotes
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
+                <span>
+                  6-Day Training Streak Calendar with Sunday Rest Day &amp; streak milestones
+                </span>
               </li>
-              <li className="flex items-center gap-2">
-                <Dumbbell className="h-3.5 w-3.5 text-red-500" />
-                Built-in Fitness Coach for workout programming and nutrition queries
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
+                <span>
+                  Digital pass with live pass status &amp; expiry countdown, direct UPI renewals,
+                  freeze-day tracking, and INR PDF receipts
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Wrench className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
+                <span>
+                  Visual equipment picker with floor photo uploads, duplicate-merged issue
+                  reporting, and upvotes
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Dumbbell className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
+                <span>
+                  Built-in Fitness Coach for workout programming, nutrition queries, and BMI metrics
+                </span>
               </li>
             </ul>
           </div>

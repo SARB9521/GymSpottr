@@ -19,7 +19,7 @@ export function BrandLogo({ size = 'md', subtitle }: BrandLogoProps) {
   return (
     <div className="inline-flex items-center gap-2.5 select-none">
       <img
-        src="/logo.png"
+        src="/logo.webp"
         alt="GymSpottr"
         className={`shrink-0 ${imgSizes[size]}`}
       />

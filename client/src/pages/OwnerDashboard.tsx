@@ -10,13 +10,11 @@ import {
 import { Link, Outlet, useOutletContext } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import {
-  Activity,
   ArrowRight,
   Camera,
   Check,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Copy,
   Download,
   IndianRupee,
@@ -26,7 +24,9 @@ import {
   Plus,
   Printer,
   Search,
+  Send,
   ShieldAlert,
+  Smartphone,
   Sparkles,
   Trash2,
   Users,
@@ -38,7 +38,7 @@ import { CircularCrowdGauge } from '../components/CircularCrowdGauge.tsx';
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Navbar } from '../components/Navbar.tsx';
-import { formatSchedulePreview, PeakHoursChart } from '../components/PeakHoursChart.tsx';
+import { RecentCheckInsList } from '../components/RecentCheckInsList.tsx';
 import {
   FacilityListSkeleton,
   Skeleton,
@@ -46,7 +46,7 @@ import {
 } from '../components/Skeleton.tsx';
 import { ToastStack, type ToastItem } from '../components/ToastStack.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
-import { api, getApiErrorMessage } from '../lib/api.ts';
+import { api, getApiErrorMessage, isCancelledError } from '../lib/api.ts';
 import {
   getComplaintStatusBadge,
   getCrowdBadge,
@@ -56,14 +56,22 @@ import {
   getSubscriptionBadge,
 } from '../lib/badges.ts';
 import { getEquipmentImage } from '../lib/equipmentImages.ts';
+import { extractBlobErrorMessage, triggerCsvBlobDownload } from '../lib/csvDownload.ts';
 import { compressImageFile } from '../lib/imageUpload.ts';
+import { formatIstDateTime12h, getIstDateKey } from '../lib/timeFormat.ts';
 import {
+  buildScanDeepLink,
   formatInr,
   getBillingCycleLabel,
   getBillingCycleSubtitle,
   resolveBillingCycle,
 } from '../lib/format.ts';
 import { downloadReceiptPdf } from '../lib/pdf.ts';
+import {
+  buildSmartRenewalMessage,
+  normalizeIndianPhone,
+  type RenewalMessageTone,
+} from '../lib/renewalMessage.ts';
 import type {
   BillingCycle,
   Complaint,
@@ -72,15 +80,16 @@ import type {
   LiveAttendanceResponse,
   MembershipPlan,
   PaymentMethod,
-  PeakHoursResponse,
   Subscription,
   SubscriptionStatus,
   User,
-  WeekdayCode,
 } from '../types/index.ts';
 
 interface AiReminderModalState {
   subscription: Subscription;
+  phone: string;
+  tone: RenewalMessageTone;
+  daysRemaining: number;
   loading: boolean;
   message: string;
   copied: boolean;
@@ -96,9 +105,8 @@ interface MemberLedgerRow {
   activeEndDate: string | null;
 }
 
-interface OwnerPortalContext {
+export interface OwnerPortalContext {
   live: LiveAttendanceResponse | null;
-  peakHours: PeakHoursResponse | null;
   members: User[];
   plans: MembershipPlan[];
   subscriptions: Subscription[];
@@ -122,8 +130,8 @@ interface OwnerPortalContext {
 }
 
 export function OwnerLayout() {
+  const { gym } = useAuth();
   const [live, setLive] = useState<LiveAttendanceResponse | null>(null);
-  const [peakHours, setPeakHours] = useState<PeakHoursResponse | null>(null);
   const [members, setMembers] = useState<User[]>([]);
   const [plans, setPlans] = useState<MembershipPlan[]>([]);
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
@@ -131,6 +139,7 @@ export function OwnerLayout() {
   const [complaints, setComplaints] = useState<Complaint[]>([]);
 
   const [loading, setLoading] = useState(true);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [reminderModal, setReminderModal] = useState<AiReminderModalState | null>(null);
@@ -143,6 +152,7 @@ export function OwnerLayout() {
   } | null>(null);
   const [checkoutSubmitting, setCheckoutSubmitting] = useState(false);
   const inFlightRef = useRef(false);
+  const fetchAbortRef = useRef<AbortController | null>(null);
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -162,20 +172,24 @@ export function OwnerLayout() {
   const loadData = useCallback(async () => {
     if (inFlightRef.current) return;
     inFlightRef.current = true;
+    fetchAbortRef.current?.abort();
+    const controller = new AbortController();
+    fetchAbortRef.current = controller;
+
     try {
       const results = await Promise.allSettled([
-        api.get<LiveAttendanceResponse>('/attendance/live'),
-        api.get<PeakHoursResponse>('/attendance/peak-hours'),
-        api.get<User[]>('/memberships/members'),
-        api.get<MembershipPlan[]>('/memberships/owner/plans'),
-        api.get<Subscription[]>('/memberships/subscriptions'),
-        api.get<Equipment[]>('/facility/equipment'),
-        api.get<Complaint[]>('/facility/complaints'),
+        api.get<LiveAttendanceResponse>('/attendance/live', { signal: controller.signal }),
+        api.get<User[]>('/memberships/members', { signal: controller.signal }),
+        api.get<MembershipPlan[]>('/memberships/owner/plans', { signal: controller.signal }),
+        api.get<Subscription[]>('/memberships/subscriptions', { signal: controller.signal }),
+        api.get<Equipment[]>('/facility/equipment', { signal: controller.signal }),
+        api.get<Complaint[]>('/facility/complaints', { signal: controller.signal }),
       ]);
 
-      const [liveRes, peakRes, membersRes, plansRes, subsRes, eqRes, complaintsRes] = results;
+      if (controller.signal.aborted) return;
+
+      const [liveRes, membersRes, plansRes, subsRes, eqRes, complaintsRes] = results;
       if (liveRes.status === 'fulfilled') setLive(liveRes.value.data);
-      if (peakRes.status === 'fulfilled') setPeakHours(peakRes.value.data);
       if (membersRes.status === 'fulfilled') setMembers(membersRes.value.data);
       if (plansRes.status === 'fulfilled') setPlans(plansRes.value.data);
       if (subsRes.status === 'fulfilled') setSubscriptions(subsRes.value.data);
@@ -183,27 +197,41 @@ export function OwnerLayout() {
       if (complaintsRes.status === 'fulfilled') setComplaints(complaintsRes.value.data);
 
       const firstRejected = results.find(
-        (r, idx) => r.status === 'rejected' && idx !== 1,
+        (r) => r.status === 'rejected' && !isCancelledError(r.reason),
       ) as PromiseRejectedResult | undefined;
       if (firstRejected && results.every((r) => r.status === 'rejected')) {
-        pushToast(
-          'error',
-          getApiErrorMessage(firstRejected.reason, 'Failed to load owner dashboard.'),
-          'Sync error',
-        );
+        const msg = getApiErrorMessage(firstRejected.reason, 'Failed to load owner dashboard.');
+        setSyncError(msg);
+        pushToast('error', msg, 'Sync error');
+      } else {
+        setSyncError(null);
       }
     } finally {
       inFlightRef.current = false;
-      setLoading(false);
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
     }
   }, [pushToast]);
 
   useEffect(() => {
     void loadData();
     const interval = window.setInterval(() => {
-      void loadData();
-    }, 20_000);
-    return () => window.clearInterval(interval);
+      if (document.visibilityState === 'visible') {
+        void loadData();
+      }
+    }, 30_000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void loadData();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      fetchAbortRef.current?.abort();
+    };
   }, [loadData]);
 
   const activeMemberCount = useMemo(
@@ -212,7 +240,10 @@ export function OwnerLayout() {
   );
 
   const totalRevenue = useMemo(
-    () => subscriptions.reduce((sum, s) => sum + s.amountPaid, 0),
+    () =>
+      subscriptions
+        .filter((s) => s.status !== 'PENDING' && s.status !== 'REJECTED')
+        .reduce((sum, s) => sum + s.amountPaid, 0),
     [subscriptions],
   );
 
@@ -223,6 +254,7 @@ export function OwnerLayout() {
 
   const handleToggleFreeze = useCallback(
     async (sub: Subscription) => {
+      if (busyId) return;
       setBusyId(sub.id);
       try {
         await api.post(`/memberships/${sub.id}/freeze`);
@@ -245,30 +277,80 @@ export function OwnerLayout() {
 
   const handleGenerateSmartReminder = useCallback(
     async (sub: Subscription) => {
-      setReminderModal({
-        subscription: sub,
-        loading: true,
-        message: '',
-        copied: false,
+      const matchedMember = members.find((m) => m.id === sub.userId);
+      const rawPhone = sub.user?.phone ?? matchedMember?.phone ?? '';
+      const fullName = sub.user?.fullName ?? matchedMember?.fullName ?? 'Member';
+      const planName = sub.plan?.name ?? 'Membership';
+      const gymName = gym?.name ?? sub.gym?.name ?? 'our gym';
+
+      const built = buildSmartRenewalMessage({
+        fullName,
+        planName,
+        gymName,
+        endDate: sub.endDate,
+        status: sub.status,
       });
 
-      try {
-        const { data } = await api.post<{ message: string }>(
-          `/memberships/${sub.id}/ai-reminder`,
-        );
-        setReminderModal({
-          subscription: sub,
-          loading: false,
-          message: data.message,
-          copied: false,
-        });
-      } catch (err) {
-        setReminderModal(null);
-        pushToast('error', getApiErrorMessage(err, 'Could not generate renewal message.'));
-      }
+      setReminderModal({
+        subscription: sub,
+        phone: rawPhone,
+        tone: built.tone,
+        daysRemaining: built.daysRemaining,
+        loading: false,
+        message: built.message,
+        copied: false,
+      });
     },
-    [pushToast],
+    [gym?.name, members],
   );
+
+  const handleAiRewriteReminder = async () => {
+    if (!reminderModal || reminderModal.loading) return;
+    const sub = reminderModal.subscription;
+    setReminderModal((prev) => (prev ? { ...prev, loading: true, copied: false } : null));
+    try {
+      const { data } = await api.post<{ message: string }>(
+        `/memberships/${sub.id}/ai-reminder`,
+      );
+      setReminderModal((prev) =>
+        prev
+          ? {
+              ...prev,
+              loading: false,
+              message: data.message,
+              copied: false,
+            }
+          : null,
+      );
+    } catch (err) {
+      setReminderModal((prev) => (prev ? { ...prev, loading: false } : null));
+      pushToast('error', getApiErrorMessage(err, 'Could not rewrite message with AI.'));
+    }
+  };
+
+  const handleResetReminderTemplate = () => {
+    if (!reminderModal) return;
+    const sub = reminderModal.subscription;
+    const matchedMember = members.find((m) => m.id === sub.userId);
+    const built = buildSmartRenewalMessage({
+      fullName: sub.user?.fullName ?? matchedMember?.fullName ?? 'Member',
+      planName: sub.plan?.name ?? 'Membership',
+      gymName: gym?.name ?? sub.gym?.name ?? 'our gym',
+      endDate: sub.endDate,
+      status: sub.status,
+    });
+    setReminderModal((prev) =>
+      prev
+        ? {
+            ...prev,
+            message: built.message,
+            tone: built.tone,
+            daysRemaining: built.daysRemaining,
+            copied: false,
+          }
+        : null,
+    );
+  };
 
   const handleCopyReminder = async () => {
     if (!reminderModal?.message) return;
@@ -306,7 +388,7 @@ export function OwnerLayout() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col pb-16 text-zinc-100 md:pb-0">
+    <div className="relative flex min-h-[100dvh] flex-col overflow-x-hidden pb-16 text-zinc-100 md:pb-0">
       <img
         src="/gym-hero.jpg"
         alt=""
@@ -319,11 +401,22 @@ export function OwnerLayout() {
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
 
       <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+        {syncError && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/40 bg-red-600/15 px-4 py-3 text-xs text-red-200">
+            <span>{syncError}</span>
+            <button
+              type="button"
+              onClick={() => void loadData()}
+              className="rounded-lg border border-red-500/50 bg-zinc-950 px-3 py-1.5 font-bold uppercase tracking-wider text-white transition hover:bg-red-600/20"
+            >
+              Retry
+            </button>
+          </div>
+        )}
         <Outlet
           context={
             {
               live,
-              peakHours,
               members,
               plans,
               subscriptions,
@@ -358,103 +451,216 @@ export function OwnerLayout() {
         memberName={checkoutTarget?.memberName ?? 'Member'}
         existingActiveEndDate={checkoutTarget?.activeEndDate}
         allowEditAmount
+        mode="owner"
         submitting={checkoutSubmitting}
         onClose={() => setCheckoutTarget(null)}
         onConfirm={handleConfirmOwnerCheckout}
       />
 
       {/* Smart Renewal Message Modal */}
-      {reminderModal && (
-        <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="animate-toast-in w-full max-w-lg rounded-2xl border border-zinc-800/80 bg-zinc-900/95 p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
-                  <Sparkles className="h-4 w-4" />
+      {reminderModal && (() => {
+        const normalizedPhone = normalizeIndianPhone(reminderModal.phone);
+        const encodedMessage = encodeURIComponent(reminderModal.message);
+        const whatsappHref = normalizedPhone
+          ? `https://wa.me/${normalizedPhone}?text=${encodedMessage}`
+          : undefined;
+        const smsHref = normalizedPhone
+          ? `sms:+${normalizedPhone}?body=${encodedMessage}`
+          : undefined;
+
+        const toneBadge =
+          reminderModal.tone === 'EXPIRED'
+            ? { label: 'Expired', cls: 'border-red-500/40 bg-red-600/15 text-red-300' }
+            : reminderModal.tone === 'EXPIRING_SOON'
+              ? {
+                  label:
+                    reminderModal.daysRemaining === 0
+                      ? 'Expires Today'
+                      : `${reminderModal.daysRemaining}d Left`,
+                  cls: 'border-amber-500/40 bg-amber-500/15 text-amber-300',
+                }
+              : reminderModal.tone === 'FROZEN'
+                ? { label: 'Frozen', cls: 'border-sky-500/35 bg-sky-500/10 text-sky-300' }
+                : {
+                    label: `Active · ${reminderModal.daysRemaining}d Left`,
+                    cls: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300',
+                  };
+
+        return (
+          <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <div className="animate-toast-in w-full max-w-lg rounded-2xl border border-zinc-800/80 bg-zinc-900/95 p-6 shadow-2xl">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
+                    <Sparkles className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-display text-lg font-extrabold uppercase italic text-white">
+                        Smart Renewal Message
+                      </h3>
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${toneBadge.cls}`}
+                      >
+                        {toneBadge.label}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-zinc-400">
+                      {reminderModal.subscription.user?.fullName ?? 'Member'} ·{' '}
+                      {reminderModal.subscription.plan?.name} ·{' '}
+                      {normalizedPhone ? (
+                        <span className="tabular-nums text-zinc-300">+{normalizedPhone}</span>
+                      ) : (
+                        <span className="text-amber-400/90">No phone saved</span>
+                      )}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-display text-lg font-extrabold uppercase italic text-white">
-                    Smart Renewal Message
-                  </h3>
-                  <p className="text-xs text-zinc-400">
-                    {reminderModal.subscription.user?.fullName ?? 'Member'} ·{' '}
-                    {reminderModal.subscription.plan?.name}
+                <button
+                  type="button"
+                  onClick={() => setReminderModal(null)}
+                  className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="mt-4 space-y-2">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-zinc-400">Message preview (editable)</span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={reminderModal.loading}
+                      onClick={handleResetReminderTemplate}
+                      className="font-medium text-zinc-400 transition hover:text-white disabled:opacity-50"
+                    >
+                      Reset Template
+                    </button>
+                    <button
+                      type="button"
+                      disabled={reminderModal.loading}
+                      onClick={() => void handleAiRewriteReminder()}
+                      className="inline-flex items-center gap-1 font-medium text-red-400 transition hover:text-red-300 disabled:opacity-50"
+                    >
+                      <Sparkles className="h-3 w-3" />
+                      <span>AI Rewrite</span>
+                    </button>
+                  </div>
+                </div>
+
+                {reminderModal.loading ? (
+                  <div className="flex h-28 items-center justify-center gap-2 rounded-xl border border-zinc-800 bg-[#070709] text-xs text-red-400">
+                    <Sparkles className="h-4 w-4 animate-spin" />
+                    <span>Drafting message variation...</span>
+                  </div>
+                ) : (
+                  <textarea
+                    rows={4}
+                    value={reminderModal.message}
+                    onChange={(e) =>
+                      setReminderModal((prev) =>
+                        prev ? { ...prev, message: e.target.value, copied: false } : null,
+                      )
+                    }
+                    className="w-full rounded-xl border border-zinc-800 bg-[#070709] p-3.5 text-sm leading-relaxed text-zinc-100 outline-none focus:border-red-600"
+                  />
+                )}
+              </div>
+
+              <div className="mt-4 flex flex-col gap-3 border-t border-zinc-800/80 pt-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  {whatsappHref && reminderModal.message.trim() && !reminderModal.loading ? (
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-emerald-500/45 bg-emerald-600/20 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-emerald-200 transition hover:bg-emerald-600/30 hover:text-white"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      <span>Send via WhatsApp</span>
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      className="inline-flex flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-zinc-500 opacity-60"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      <span>Send via WhatsApp</span>
+                    </button>
+                  )}
+
+                  {smsHref && reminderModal.message.trim() && !reminderModal.loading ? (
+                    <a
+                      href={smsHref}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-600/15 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-sky-200 transition hover:bg-sky-600/25 hover:text-white"
+                    >
+                      <Smartphone className="h-3.5 w-3.5" />
+                      <span>Send via SMS</span>
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      className="inline-flex flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-zinc-500 opacity-60"
+                    >
+                      <Smartphone className="h-3.5 w-3.5" />
+                      <span>Send via SMS</span>
+                    </button>
+                  )}
+                </div>
+
+                {!normalizedPhone && (
+                  <p className="text-[11px] text-amber-400/90">
+                    No phone saved for this member—WhatsApp and SMS direct send are disabled. Use
+                    Copy Message below.
                   </p>
+                )}
+
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setReminderModal(null)}
+                    className="rounded-lg border border-zinc-800 bg-[#070709] px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-800"
+                  >
+                    Close
+                  </button>
+                  <button
+                    type="button"
+                    disabled={reminderModal.loading || !reminderModal.message}
+                    onClick={() => void handleCopyReminder()}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50"
+                  >
+                    {reminderModal.copied ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>Copy Message</span>
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setReminderModal(null)}
-                className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="mt-4">
-              {reminderModal.loading ? (
-                <div className="flex h-28 items-center justify-center gap-2 rounded-xl border border-zinc-800 bg-[#070709] text-xs text-red-400">
-                  <Sparkles className="h-4 w-4 animate-spin" />
-                  <span>Drafting personalized renewal message...</span>
-                </div>
-              ) : (
-                <textarea
-                  rows={4}
-                  value={reminderModal.message}
-                  onChange={(e) =>
-                    setReminderModal((prev) =>
-                      prev ? { ...prev, message: e.target.value, copied: false } : null,
-                    )
-                  }
-                  className="w-full rounded-xl border border-zinc-800 bg-[#070709] p-3.5 text-sm leading-relaxed text-zinc-100 outline-none focus:border-red-600"
-                />
-              )}
-            </div>
-
-            <div className="mt-4 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setReminderModal(null)}
-                className="rounded-lg border border-zinc-800 bg-[#070709] px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-800"
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                disabled={reminderModal.loading || !reminderModal.message}
-                onClick={() => void handleCopyReminder()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50"
-              >
-                {reminderModal.copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" />
-                    <span>Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    <span>Copy Message</span>
-                  </>
-                )}
-              </button>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       <Footer variant="portal" />
     </div>
   );
 }
 
-const WEEKDAY_CHIPS: WeekdayCode[] = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-
 /** /owner — Command Desk & Deep-Link Printable Master QR */
 export function OwnerOverviewPage() {
-  const { gym, refreshProfile } = useAuth();
+  const { gym } = useAuth();
   const {
     live,
-    peakHours,
     members,
     subscriptions,
     equipmentList,
@@ -462,66 +668,17 @@ export function OwnerOverviewPage() {
     activeMemberCount,
     totalRevenue,
     openComplaintsCount,
-    loadData,
-    pushToast,
   } = useOutletContext<OwnerPortalContext>();
 
-  const [isSplitShift, setIsSplitShift] = useState(() => gym?.isSplitShift ?? false);
-  const [openTime, setOpenTime] = useState(() => gym?.openTime ?? '06:00');
-  const [closeTime, setCloseTime] = useState(() => gym?.closeTime ?? '22:00');
-  const [morningOpen, setMorningOpen] = useState(() => gym?.morningOpen ?? '06:00');
-  const [morningClose, setMorningClose] = useState(() => gym?.morningClose ?? '12:00');
-  const [eveningOpen, setEveningOpen] = useState(() => gym?.eveningOpen ?? '16:00');
-  const [eveningClose, setEveningClose] = useState(() => gym?.eveningClose ?? '22:00');
-  const [closedDays, setClosedDays] = useState<WeekdayCode[]>(
-    () => gym?.closedDays ?? ['SUN'],
-  );
-  const [savingTimings, setSavingTimings] = useState(false);
-
-  const toggleClosedDay = (day: WeekdayCode) => {
-    setClosedDays((prev) =>
-      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day],
-    );
-  };
-
-  const schedulePreview = formatSchedulePreview({
-    isSplitShift,
-    openTime,
-    closeTime,
-    morningOpen,
-    morningClose,
-    eveningOpen,
-    eveningClose,
-    closedDays,
-  });
-
-  const handleSaveTimings = async (e: FormEvent) => {
-    e.preventDefault();
-    setSavingTimings(true);
-    try {
-      await api.patch('/gym/timings', {
-        isSplitShift,
-        openTime,
-        closeTime,
-        morningOpen,
-        morningClose,
-        eveningOpen,
-        eveningClose,
-        closedDays,
-      });
-      pushToast('success', 'Club operating schedule updated.', 'Timings saved');
-      await Promise.all([refreshProfile(), loadData()]);
-    } catch (err) {
-      pushToast('error', getApiErrorMessage(err, 'Failed to save gym timings.'));
-    } finally {
-      setSavingTimings(false);
-    }
-  };
-
   const crowdBadge = live ? getCrowdBadge(live.status, live.activeCount) : null;
-  const masterQrDeepLink = gym
-    ? `${window.location.origin}/scan?code=${encodeURIComponent(gym.masterQrCode)}`
-    : `${window.location.origin}/scan`;
+  const masterQrDeepLink = buildScanDeepLink(gym?.masterQrCode);
+  const todaysCheckIns = useMemo(() => {
+    if (!live) return [];
+    const todayIstKey = getIstDateKey();
+    return live.recentLogs
+      .filter((log) => getIstDateKey(log.checkInTime) === todayIstKey)
+      .sort((a, b) => new Date(b.checkInTime).getTime() - new Date(a.checkInTime).getTime());
+  }, [live]);
 
   return (
     <div className="space-y-6">
@@ -714,237 +871,15 @@ export function OwnerOverviewPage() {
         </div>
       </div>
 
-      {/* Peak-Hour Traffic Chart + Gym Operating Timings Editor */}
-      <div className="no-print grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-8">
-          <PeakHoursChart data={peakHours} loading={loading} />
-        </div>
-
-        <section className="flex flex-col justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40 lg:col-span-4">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
-                <Clock className="h-4 w-4" />
-              </div>
-              <div>
-                <h2 className="text-sm font-bold uppercase tracking-wider text-white">
-                  Gym Timings
-                </h2>
-                <p className="text-xs text-zinc-400">Configure operating shifts</p>
-              </div>
-            </div>
-
-            <form onSubmit={handleSaveTimings} className="mt-5 space-y-4">
-              {/* Shift Mode Selector: Continuous Hours vs Split Shift */}
-              <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-zinc-800 bg-[#070709] p-1">
-                <button
-                  type="button"
-                  onClick={() => setIsSplitShift(false)}
-                  className={`rounded-md py-1.5 text-[11px] uppercase tracking-wider transition ${
-                    !isSplitShift
-                      ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 font-extrabold text-white shadow-sm'
-                      : 'bg-zinc-900 font-semibold text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  Continuous Hours
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsSplitShift(true)}
-                  className={`rounded-md py-1.5 text-[11px] uppercase tracking-wider transition ${
-                    isSplitShift
-                      ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 font-extrabold text-white shadow-sm'
-                      : 'bg-zinc-900 font-semibold text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  Split Shift
-                </button>
-              </div>
-
-              {isSplitShift ? (
-                <div className="space-y-3">
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div>
-                      <label className="mb-1 block text-[11px] font-medium text-zinc-400">
-                        Morning Open
-                      </label>
-                      <input
-                        type="time"
-                        required
-                        value={morningOpen}
-                        onChange={(e) => setMorningOpen(e.target.value)}
-                        className="tabular-nums w-full rounded-lg border border-zinc-800 bg-[#070709] px-2.5 py-2 text-xs text-white outline-none focus:border-red-600"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-[11px] font-medium text-zinc-400">
-                        Morning Close
-                      </label>
-                      <input
-                        type="time"
-                        required
-                        value={morningClose}
-                        onChange={(e) => setMorningClose(e.target.value)}
-                        className="tabular-nums w-full rounded-lg border border-zinc-800 bg-[#070709] px-2.5 py-2 text-xs text-white outline-none focus:border-red-600"
-                      />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div>
-                      <label className="mb-1 block text-[11px] font-medium text-zinc-400">
-                        Evening Open
-                      </label>
-                      <input
-                        type="time"
-                        required
-                        value={eveningOpen}
-                        onChange={(e) => setEveningOpen(e.target.value)}
-                        className="tabular-nums w-full rounded-lg border border-zinc-800 bg-[#070709] px-2.5 py-2 text-xs text-white outline-none focus:border-red-600"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-[11px] font-medium text-zinc-400">
-                        Evening Close
-                      </label>
-                      <input
-                        type="time"
-                        required
-                        value={eveningClose}
-                        onChange={(e) => setEveningClose(e.target.value)}
-                        className="tabular-nums w-full rounded-lg border border-zinc-800 bg-[#070709] px-2.5 py-2 text-xs text-white outline-none focus:border-red-600"
-                      />
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="mb-1 block text-[11px] font-medium text-zinc-400">
-                      Open Time
-                    </label>
-                    <input
-                      type="time"
-                      required
-                      value={openTime}
-                      onChange={(e) => setOpenTime(e.target.value)}
-                      className="tabular-nums w-full rounded-lg border border-zinc-800 bg-[#070709] px-2.5 py-2 text-xs text-white outline-none focus:border-red-600"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-[11px] font-medium text-zinc-400">
-                      Close Time
-                    </label>
-                    <input
-                      type="time"
-                      required
-                      value={closeTime}
-                      onChange={(e) => setCloseTime(e.target.value)}
-                      className="tabular-nums w-full rounded-lg border border-zinc-800 bg-[#070709] px-2.5 py-2 text-xs text-white outline-none focus:border-red-600"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Closed Days Selector */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-medium text-zinc-400">Closed Days</span>
-                  <span className="text-zinc-500">Tap to mark closed</span>
-                </div>
-                <div className="grid grid-cols-7 gap-1">
-                  {WEEKDAY_CHIPS.map((day) => {
-                    const isClosed = closedDays.includes(day);
-                    return (
-                      <button
-                        key={day}
-                        type="button"
-                        onClick={() => toggleClosedDay(day)}
-                        aria-pressed={isClosed}
-                        className={`rounded-md border py-1.5 text-[10px] font-bold uppercase tracking-wider transition ${
-                          isClosed
-                            ? 'border-red-500/70 bg-red-600/25 text-red-200'
-                            : 'border-zinc-800 bg-[#070709] text-zinc-400 hover:border-zinc-700 hover:text-white'
-                        }`}
-                      >
-                        {day}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Member Schedule Preview */}
-              <div className="rounded-xl border border-zinc-800/90 bg-[#070709] px-3 py-2 text-[11px]">
-                <p className="font-bold uppercase tracking-wider text-zinc-500">
-                  Member Schedule Preview
-                </p>
-                <p className="mt-0.5 leading-relaxed text-amber-400">{schedulePreview}</p>
-              </div>
-
-              <button
-                type="submit"
-                disabled={savingTimings}
-                className="w-full rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50"
-              >
-                {savingTimings ? 'Saving Timings...' : 'Save Gym Timings'}
-              </button>
-            </form>
-          </div>
-        </section>
-      </div>
-
-      {/* Live Check-In Feed Preview */}
-      {live && (
-        <section className="no-print rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md">
-          <div className="mb-4 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Activity className="h-4 w-4 text-red-500" />
-              <h3 className="text-sm font-bold uppercase tracking-wider text-white">
-                Recent Check-Ins
-              </h3>
-            </div>
-            <span className="tabular-nums text-xs text-zinc-400">
-              {live.recentLogs.length} scan(s)
-            </span>
-          </div>
-
-          {live.recentLogs.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-zinc-800 p-6 text-center text-xs text-zinc-500">
-              No QR scans logged yet today.
-            </p>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {live.recentLogs.slice(0, 6).map((log) => (
-                <div
-                  key={log.id}
-                  className="flex items-center justify-between rounded-xl border border-zinc-800 bg-[#070709] px-4 py-3 text-xs"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-white">
-                      {log.user?.fullName ?? 'Member'}
-                    </p>
-                    <p className="tabular-nums text-[11px] text-zinc-500">
-                      {new Date(log.checkInTime).toLocaleTimeString('en-IN', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </p>
-                  </div>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-                      log.checkOutTime
-                        ? 'bg-zinc-800 text-zinc-300'
-                        : 'border border-red-500/40 bg-red-600/15 text-red-300'
-                    }`}
-                  >
-                    {log.checkOutTime ? `${log.durationMinutes ?? 0}m` : 'Active'}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
+      {/* Recent Check-Ins (Today IST) */}
+      <RecentCheckInsList
+        logs={todaysCheckIns}
+        loading={loading}
+        subtitle="Today's floor scans (IST)"
+        emptyTitle="No check-ins yet today."
+        emptySubtitle="Older attendance history is available anytime under Owner Settings → Data & Backups."
+        className="no-print"
+      />
     </div>
   );
 }
@@ -983,6 +918,9 @@ export function OwnerMembersPage() {
   const [memberSearch, setMemberSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | SubscriptionStatus>('ALL');
   const [currentPage, setCurrentPage] = useState(1);
+  const [membersTab, setMembersTab] = useState<'members' | 'plans'>('members');
+  const [showAssignForm, setShowAssignForm] = useState(false);
+  const [downloadingMembersCsv, setDownloadingMembersCsv] = useState(false);
 
   const [selectedUserId, setSelectedUserId] = useState('');
   const [selectedPlanId, setSelectedPlanId] = useState('');
@@ -1014,9 +952,15 @@ export function OwnerMembersPage() {
     }
   }, [activePlans, members, selectedPlanId, selectedUserId]);
 
+  const pendingSubscriptions = useMemo(
+    () => subscriptions.filter((s) => s.status === 'PENDING'),
+    [subscriptions],
+  );
+
   const memberLedgerRows = useMemo<MemberLedgerRow[]>(() => {
     const grouped = new Map<string, Subscription[]>();
     for (const sub of subscriptions) {
+      if (sub.status === 'PENDING' || sub.status === 'REJECTED') continue;
       const list = grouped.get(sub.userId) ?? [];
       list.push(sub);
       grouped.set(sub.userId, list);
@@ -1093,7 +1037,60 @@ export function OwnerMembersPage() {
     const plan = activePlans.find((p) => p.id === selectedPlanId);
     if (!member || !plan) return;
     const existingRow = memberLedgerRows.find((r) => r.userId === member.id);
+    setShowAssignForm(false);
     openOwnerCheckout(member, plan, existingRow?.activeEndDate ?? null);
+  };
+
+  const handleApprovePendingPayment = async (sub: Subscription) => {
+    if (busyId) return;
+    setBusyId(sub.id);
+    try {
+      await api.post(`/memberships/${sub.id}/approve`);
+      pushToast(
+        'success',
+        `Approved ${sub.user?.fullName ?? 'member'}'s ${sub.plan?.name ?? 'membership'} payment.`,
+        'Pass activated',
+      );
+      await loadData();
+    } catch (err) {
+      pushToast('error', getApiErrorMessage(err, 'Failed to approve payment request.'));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleRejectPendingPayment = async (sub: Subscription) => {
+    if (busyId) return;
+    setBusyId(sub.id);
+    try {
+      await api.post(`/memberships/${sub.id}/reject`);
+      pushToast(
+        'info',
+        `Marked ${sub.user?.fullName ?? 'member'}'s pending request as rejected.`,
+        'Request rejected',
+      );
+      await loadData();
+    } catch (err) {
+      pushToast('error', getApiErrorMessage(err, 'Failed to reject payment request.'));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDownloadMembersSheet = async () => {
+    setDownloadingMembersCsv(true);
+    try {
+      const response = await api.get<Blob>('/owner/export/members', {
+        responseType: 'blob',
+      });
+      triggerCsvBlobDownload(response.data, 'gymspottr-members.csv');
+      pushToast('success', 'Downloaded gymspottr-members.csv.', 'Export ready');
+    } catch (err) {
+      const msg = await extractBlobErrorMessage(err, 'Failed to download members CSV.');
+      pushToast('error', msg);
+    } finally {
+      setDownloadingMembersCsv(false);
+    }
   };
 
   const applyPreset = (preset: (typeof PLAN_PRESETS)[number]) => {
@@ -1105,6 +1102,7 @@ export function OwnerMembersPage() {
 
   const handleCreatePlan = async (e: FormEvent) => {
     e.preventDefault();
+    if (savingNewPlan) return;
     setSavingNewPlan(true);
     try {
       const cycleLabel = getBillingCycleLabel(newPlanCycle);
@@ -1136,6 +1134,7 @@ export function OwnerMembersPage() {
   };
 
   const handleSavePlanEdit = async (planId: string) => {
+    if (savingEditPlan) return;
     setSavingEditPlan(true);
     try {
       await api.patch(`/memberships/owner/plans/${planId}`, {
@@ -1155,6 +1154,7 @@ export function OwnerMembersPage() {
   };
 
   const handleTogglePlanVisibility = async (plan: MembershipPlan) => {
+    if (busyId) return;
     setBusyId(plan.id);
     try {
       await api.patch(`/memberships/owner/plans/${plan.id}`, {
@@ -1176,6 +1176,7 @@ export function OwnerMembersPage() {
   };
 
   const handleDeletePlan = async (plan: MembershipPlan) => {
+    if (busyId) return;
     setBusyId(plan.id);
     try {
       await api.delete(`/memberships/owner/plans/${plan.id}`);
@@ -1200,26 +1201,84 @@ export function OwnerMembersPage() {
         </h1>
       </div>
 
-      {/* Gym Membership Plans Manager */}
-      <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide text-white">
-              Gym Membership Plans
-            </h2>
-            <p className="text-xs text-zinc-400">
-              Active plans appear immediately in your members&apos; Pass &amp; Billing view.
-            </p>
-          </div>
+      {/* Segmented Members / Plans Tab Bar + Assign / Renew Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label="Members and plans views"
+          className="inline-flex rounded-xl border border-zinc-800 bg-zinc-950/90 p-1"
+        >
           <button
             type="button"
-            onClick={() => setShowNewPlanForm((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+            role="tab"
+            aria-selected={membersTab === 'members'}
+            onClick={() => setMembersTab('members')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs uppercase tracking-wider transition ${
+              membersTab === 'members'
+                ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 font-extrabold text-white shadow-md shadow-red-700/20'
+                : 'font-semibold text-zinc-400 hover:text-white'
+            }`}
           >
-            <Plus className="h-3.5 w-3.5" />
-            <span>{showNewPlanForm ? 'Close Form' : '+ New Plan'}</span>
+            <span>Members &amp; Billing ({memberLedgerRows.length})</span>
+            {pendingSubscriptions.length > 0 && (
+              <span className="tabular-nums rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-black leading-none text-zinc-950">
+                {pendingSubscriptions.length}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={membersTab === 'plans'}
+            onClick={() => setMembersTab('plans')}
+            className={`rounded-lg px-4 py-2 text-xs uppercase tracking-wider transition ${
+              membersTab === 'plans'
+                ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 font-extrabold text-white shadow-md shadow-red-700/20'
+                : 'font-semibold text-zinc-400 hover:text-white'
+            }`}
+          >
+            Membership Plans ({plans.length})
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setMembersTab('members');
+            setShowAssignForm((open) => !open);
+          }}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+        >
+          {showAssignForm ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+          <span>{showAssignForm ? 'Close Form' : 'Assign / Renew Plan'}</span>
+        </button>
+      </div>
+
+      {/* Gym Membership Plans Manager */}
+      {membersTab === 'plans' && (
+        <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide text-white">
+                Gym Membership Plans
+              </h2>
+              <p className="text-xs text-zinc-400">
+                Active plans appear immediately in your members&apos; Pass &amp; Billing view.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowNewPlanForm((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+            >
+              {showNewPlanForm ? (
+                <X className="h-3.5 w-3.5" />
+              ) : (
+                <Plus className="h-3.5 w-3.5" />
+              )}
+              <span>{showNewPlanForm ? 'Close Form' : 'New Plan'}</span>
+            </button>
+          </div>
 
         {showNewPlanForm && (
           <form
@@ -1353,7 +1412,7 @@ export function OwnerMembersPage() {
                         onChange={(e) => setEditPlanName(e.target.value)}
                         className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-sm text-white outline-none focus:border-red-600"
                       />
-                      <div className="grid grid-cols-3 gap-2 text-xs">
+                      <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
                         <div>
                           <span className="text-[10px] text-zinc-500">₹ Price</span>
                           <input
@@ -1486,118 +1545,215 @@ export function OwnerMembersPage() {
             })}
           </div>
         )}
-      </section>
+        </section>
+      )}
 
-      {/* Assign or Renew Plan */}
-      <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md">
-        <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide text-white">
-          Assign or Renew Plan
-        </h2>
-        <p className="mt-0.5 text-xs text-zinc-400">
-          Select a member and active plan to open checkout with chained expiry dates.
-        </p>
+      {/* Members & Billing Tab */}
+      {membersTab === 'members' && (
+        <div className="space-y-6">
+          {/* Pending Member Payment Verifications */}
+          {pendingSubscriptions.length > 0 && (
+            <section className="rounded-2xl border border-amber-500/35 bg-zinc-900/95 p-6 shadow-md">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-amber-400">
+                    Action Required
+                  </p>
+                  <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide text-white">
+                    Pending Payment Approvals ({pendingSubscriptions.length})
+                  </h2>
+                </div>
+                <span className="text-xs text-zinc-400">
+                  Verify UPI / desk payment before activating pass
+                </span>
+              </div>
 
-        {members.length === 0 ? (
-          <p className="mt-4 rounded-xl border border-dashed border-zinc-800 p-4 text-xs text-zinc-400">
-            No members have registered with{' '}
-            <span className="font-mono text-amber-400">{gym?.masterQrCode}</span> yet.
-          </p>
-        ) : activePlans.length === 0 ? (
-          <p className="mt-4 rounded-xl border border-dashed border-zinc-800 p-4 text-xs text-zinc-400">
-            Activate or create at least one membership plan above before assigning memberships.
-          </p>
-        ) : (
-          <form
-            onSubmit={handleOpenAssignModal}
-            className="mt-4 grid gap-3 sm:grid-cols-3 sm:items-end"
-          >
-            <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-400">Member</label>
-              <select
-                required
-                value={selectedUserId}
-                onChange={(e) => setSelectedUserId(e.target.value)}
-                className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-sm text-white outline-none focus:border-red-600"
-              >
-                {members.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.fullName} ({m.email})
-                  </option>
+              <div className="space-y-3">
+                {pendingSubscriptions.map((sub) => (
+                  <div
+                    key={sub.id}
+                    className="flex flex-col justify-between gap-4 rounded-xl border border-zinc-800 bg-[#070709] p-4 sm:flex-row sm:items-center"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-semibold text-white">
+                          {sub.user?.fullName ?? 'Member'}
+                        </p>
+                        <span className="rounded-full border border-amber-500/45 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                          {sub.paymentMethod ?? 'UPI'} · {formatInr(sub.amountPaid)}
+                        </span>
+                        {sub.utrReference && (
+                          <span className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono text-[10px] text-zinc-200">
+                            UTR: {sub.utrReference}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-zinc-400">
+                        {sub.plan?.name ?? 'Plan'} · Requested {formatIstDateTime12h(sub.createdAt)}
+                        {sub.user?.phone ? ` · ${sub.user.phone}` : ''}
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={busyId === sub.id}
+                        onClick={() => void handleRejectPendingPayment(sub)}
+                        className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-bold uppercase tracking-wider text-zinc-300 transition hover:border-red-500/50 hover:text-red-300 disabled:opacity-50"
+                      >
+                        Reject
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyId === sub.id}
+                        onClick={() => void handleApprovePendingPayment(sub)}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-green-500 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-md shadow-emerald-700/20 transition hover:from-emerald-500 hover:to-green-400 disabled:opacity-50"
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                        <span>Approve / Mark as Paid</span>
+                      </button>
+                    </div>
+                  </div>
                 ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-400">
-                Active Membership Plan
-              </label>
-              <select
-                required
-                value={selectedPlanId}
-                onChange={(e) => setSelectedPlanId(e.target.value)}
-                className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-sm text-white outline-none focus:border-red-600"
-              >
-                {activePlans.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} ({getBillingCycleLabel(p.billingCycle, p.durationDays)} · {formatInr(p.price)})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <button
-              type="submit"
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Proceed to Checkout</span>
-            </button>
-          </form>
-        )}
-      </section>
-
-      {/* Per-Member Subscription Ledger */}
-      <section className="overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/90 shadow-md">
-        <div className="flex flex-col justify-between gap-3 border-b border-zinc-800 px-6 py-4 lg:flex-row lg:items-center">
-          <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-white">
-              Member Billing Summary
-            </h3>
-            <p className="tabular-nums text-xs text-zinc-400">
-              {filteredLedgerRows.length} member(s) · Page {safePage} of {totalPages}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex rounded-lg border border-zinc-800 bg-[#070709] p-1 text-[11px]">
-              {(['ALL', 'ACTIVE', 'FROZEN', 'EXPIRED'] as const).map((status) => (
+              </div>
+            </section>
+          )}
+          {/* Collapsible Assign or Renew Plan */}
+          {showAssignForm && (
+            <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide text-white">
+                    Assign or Renew Plan
+                  </h2>
+                  <p className="mt-0.5 text-xs text-zinc-400">
+                    Select a member and active plan to open checkout with chained expiry dates.
+                  </p>
+                </div>
                 <button
-                  key={status}
                   type="button"
-                  onClick={() => setStatusFilter(status)}
-                  className={`rounded-md px-2.5 py-1 font-bold uppercase tracking-wider transition ${
-                    statusFilter === status
-                      ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 text-white'
-                      : 'text-zinc-400 hover:text-white'
-                  }`}
+                  onClick={() => setShowAssignForm(false)}
+                  aria-label="Close assign plan form"
+                  className="rounded-lg border border-zinc-800 bg-[#070709] p-1.5 text-zinc-400 hover:border-zinc-700 hover:text-white"
                 >
-                  {status}
+                  <X className="h-4 w-4" />
                 </button>
-              ))}
-            </div>
+              </div>
 
-            <div className="relative w-full sm:w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
-              <input
-                type="search"
-                value={memberSearch}
-                onChange={(e) => setMemberSearch(e.target.value)}
-                placeholder="Search member, email, plan..."
-                className="w-full rounded-lg border border-zinc-800 bg-[#070709] py-1.5 pl-8 pr-3 text-xs text-white placeholder-zinc-500 outline-none focus:border-red-600"
-              />
+              {members.length === 0 ? (
+                <p className="mt-4 rounded-xl border border-dashed border-zinc-800 p-4 text-xs text-zinc-400">
+                  No members have registered with{' '}
+                  <span className="font-mono text-amber-400">{gym?.masterQrCode}</span> yet.
+                </p>
+              ) : activePlans.length === 0 ? (
+                <p className="mt-4 rounded-xl border border-dashed border-zinc-800 p-4 text-xs text-zinc-400">
+                  Activate or create at least one membership plan in the Membership Plans tab before
+                  assigning memberships.
+                </p>
+              ) : (
+                <form
+                  onSubmit={handleOpenAssignModal}
+                  className="mt-4 grid gap-3 sm:grid-cols-3 sm:items-end"
+                >
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-zinc-400">Member</label>
+                    <select
+                      required
+                      value={selectedUserId}
+                      onChange={(e) => setSelectedUserId(e.target.value)}
+                      className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-sm text-white outline-none focus:border-red-600"
+                    >
+                      {members.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.fullName} ({m.email})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-zinc-400">
+                      Active Membership Plan
+                    </label>
+                    <select
+                      required
+                      value={selectedPlanId}
+                      onChange={(e) => setSelectedPlanId(e.target.value)}
+                      className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-sm text-white outline-none focus:border-red-600"
+                    >
+                      {activePlans.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name} ({getBillingCycleLabel(p.billingCycle, p.durationDays)} ·{' '}
+                          {formatInr(p.price)})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Proceed to Checkout</span>
+                  </button>
+                </form>
+              )}
+            </section>
+          )}
+
+          {/* Per-Member Subscription Ledger */}
+          <section className="overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/90 shadow-md">
+            <div className="flex flex-col justify-between gap-3 border-b border-zinc-800 px-6 py-4 xl:flex-row xl:items-center">
+              <div>
+                <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+                  Member Billing Summary
+                </h3>
+                <p className="tabular-nums text-xs text-zinc-400">
+                  {filteredLedgerRows.length} member(s) · Page {safePage} of {totalPages}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="inline-flex rounded-lg border border-zinc-800 bg-[#070709] p-1 text-[11px]">
+                  {(['ALL', 'ACTIVE', 'FROZEN', 'EXPIRED'] as const).map((status) => (
+                    <button
+                      key={status}
+                      type="button"
+                      onClick={() => setStatusFilter(status)}
+                      className={`rounded-md px-2.5 py-1 font-bold uppercase tracking-wider transition ${
+                        statusFilter === status
+                          ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 text-white'
+                          : 'text-zinc-400 hover:text-white'
+                      }`}
+                    >
+                      {status}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="relative w-full sm:w-56">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+                  <input
+                    type="search"
+                    value={memberSearch}
+                    onChange={(e) => setMemberSearch(e.target.value)}
+                    placeholder="Search member, email, plan..."
+                    className="w-full rounded-lg border border-zinc-800 bg-[#070709] py-1.5 pl-8 pr-3 text-xs text-white placeholder-zinc-500 outline-none focus:border-red-600"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  disabled={downloadingMembersCsv}
+                  onClick={() => void handleDownloadMembersSheet()}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-red-600/45 bg-red-600/15 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-red-200 transition hover:bg-red-600/25 hover:text-white disabled:opacity-50"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>{downloadingMembersCsv ? 'Downloading...' : 'Download Members Sheet'}</span>
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
 
         {loading ? (
           <TableRowsSkeleton rows={5} />
@@ -1747,7 +1903,9 @@ export function OwnerMembersPage() {
             )}
           </>
         )}
-      </section>
+          </section>
+        </div>
+      )}
 
       <ConfirmDialog
         isOpen={Boolean(pendingDeletePlan)}
@@ -1791,6 +1949,10 @@ export function OwnerFacilityPage() {
 
   const [lightboxImageUrl, setLightboxImageUrl] = useState<string | null>(null);
   const [pendingDeleteEq, setPendingDeleteEq] = useState<Equipment | null>(null);
+  const [facilityTab, setFacilityTab] = useState<'equipment' | 'complaints'>('equipment');
+  const [showAddEquipmentForm, setShowAddEquipmentForm] = useState(false);
+  const [complaintFilter, setComplaintFilter] = useState<'OPEN' | 'ALL'>('OPEN');
+  const [expandedAiNoteIds, setExpandedAiNoteIds] = useState<Record<string, boolean>>({});
 
   const sortedComplaints = useMemo(
     () =>
@@ -1804,6 +1966,13 @@ export function OwnerFacilityPage() {
       }),
     [complaints],
   );
+
+  const openComplaints = useMemo(
+    () => sortedComplaints.filter((c) => c.status !== 'RESOLVED'),
+    [sortedComplaints],
+  );
+
+  const displayedComplaints = complaintFilter === 'OPEN' ? openComplaints : sortedComplaints;
 
   const previewImageSrc = getEquipmentImage(eqName, eqImageUrl);
 
@@ -1843,6 +2012,7 @@ export function OwnerFacilityPage() {
 
   const handleAddEquipment = async (e: FormEvent) => {
     e.preventDefault();
+    if (addingEq) return;
     setAddingEq(true);
     try {
       await api.post('/facility/equipment', {
@@ -1854,6 +2024,7 @@ export function OwnerFacilityPage() {
       setEqName('');
       setEqPurchaseDate('');
       setEqImageUrl('');
+      setShowAddEquipmentForm(false);
       pushToast('success', 'Equipment registered with unique QR code.', 'Inventory added');
       await loadData();
     } catch (err) {
@@ -1871,6 +2042,7 @@ export function OwnerFacilityPage() {
   };
 
   const handleSaveEquipmentEdit = async (eqId: string) => {
+    if (savingEditEq) return;
     setSavingEditEq(true);
     try {
       await api.patch(`/facility/equipment/${eqId}`, {
@@ -1889,6 +2061,7 @@ export function OwnerFacilityPage() {
   };
 
   const handleServiceEquipment = async (eq: Equipment) => {
+    if (busyId) return;
     setBusyId(eq.id);
     try {
       await api.patch(`/facility/equipment/${eq.id}/service`);
@@ -1906,6 +2079,7 @@ export function OwnerFacilityPage() {
   };
 
   const handleDeleteEquipment = async (eq: Equipment) => {
+    if (busyId) return;
     setBusyId(eq.id);
     try {
       await api.delete(`/facility/equipment/${eq.id}`);
@@ -1923,6 +2097,7 @@ export function OwnerFacilityPage() {
     complaint: Complaint,
     status: Extract<ComplaintStatus, 'IN_PROGRESS' | 'RESOLVED'>,
   ) => {
+    if (busyId) return;
     setBusyId(complaint.id);
     try {
       await api.patch(`/facility/complaints/${complaint.id}/status`, { status });
@@ -1940,7 +2115,7 @@ export function OwnerFacilityPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
         <p className="text-xs font-bold uppercase tracking-widest text-red-500">
           Equipment &amp; Maintenance
@@ -1950,123 +2125,185 @@ export function OwnerFacilityPage() {
         </h1>
       </div>
 
-      {/* Add Equipment Form with Live Thumbnail Preview */}
-      <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-bold uppercase tracking-wider text-white">
-              Add Floor Equipment
-            </h2>
-            <p className="text-xs text-zinc-400">
-              Thumbnails auto-match the equipment name or you can upload a floor photo.
-            </p>
-          </div>
-          <div className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-[#070709] px-3 py-2">
-            <img
-              src={previewImageSrc}
-              alt={eqName || 'Equipment preview'}
-              className="h-12 w-12 shrink-0 rounded-lg border border-zinc-700 object-cover"
-            />
-            <div className="text-xs">
-              <p className="font-medium text-white">{eqName.trim() || 'Live Thumbnail Preview'}</p>
-              <p className="text-[11px] text-amber-400">
-                {eqImageUrl ? 'Custom photo ready' : `Auto-matched · ${previewImageSrc}`}
-              </p>
-            </div>
-            {eqImageUrl && (
-              <button
-                type="button"
-                onClick={() => setEqImageUrl('')}
-                className="ml-1 inline-flex items-center gap-1 rounded-md border border-zinc-700 px-2 py-1 text-[11px] text-zinc-300 hover:border-red-500/50 hover:text-red-300"
-              >
-                <X className="h-3 w-3" />
-                <span>Remove</span>
-              </button>
-            )}
-          </div>
+      {/* Facility Tab Bar + Collapsible Add Equipment Button */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label="Facility views"
+          className="inline-flex rounded-xl border border-zinc-800 bg-zinc-950/90 p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={facilityTab === 'equipment'}
+            onClick={() => setFacilityTab('equipment')}
+            className={`rounded-lg px-4 py-2 text-xs uppercase tracking-wider transition ${
+              facilityTab === 'equipment'
+                ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 font-extrabold text-white shadow-md shadow-red-700/20'
+                : 'font-semibold text-zinc-400 hover:text-white'
+            }`}
+          >
+            Equipment Inventory ({equipmentList.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={facilityTab === 'complaints'}
+            onClick={() => setFacilityTab('complaints')}
+            className={`rounded-lg px-4 py-2 text-xs uppercase tracking-wider transition ${
+              facilityTab === 'complaints'
+                ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 font-extrabold text-white shadow-md shadow-red-700/20'
+                : 'font-semibold text-zinc-400 hover:text-white'
+            }`}
+          >
+            Complaint Triage ({complaints.length})
+          </button>
         </div>
 
-        <form onSubmit={handleAddEquipment} className="mt-4 space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:items-end">
-            <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-400">Equipment Name</label>
-              <input
-                type="text"
-                required
-                value={eqName}
-                onChange={(e) => setEqName(e.target.value)}
-                placeholder="Commercial Treadmill #1"
-                className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-sm text-white placeholder-zinc-500 outline-none focus:border-red-600"
-              />
-            </div>
+        <button
+          type="button"
+          onClick={() => {
+            setFacilityTab('equipment');
+            setShowAddEquipmentForm((open) => !open);
+          }}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+        >
+          {showAddEquipmentForm ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+          <span>{showAddEquipmentForm ? 'Close Form' : 'Add Equipment'}</span>
+        </button>
+      </div>
 
+      {/* Collapsible Add Equipment Form */}
+      {facilityTab === 'equipment' && showAddEquipmentForm && (
+        <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-400">Category</label>
-              <select
-                value={eqCategory}
-                onChange={(e) => setEqCategory(e.target.value)}
-                className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-sm text-white outline-none focus:border-red-600"
+              <h2 className="text-sm font-bold uppercase tracking-wider text-white">
+                Add Floor Equipment
+              </h2>
+              <p className="text-xs text-zinc-400">
+                Thumbnails auto-match the equipment name or you can upload a floor photo.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-[#070709] px-3 py-2">
+              <img
+                src={previewImageSrc}
+                alt={eqName || 'Equipment preview'}
+                className="h-12 w-12 shrink-0 rounded-lg border border-zinc-700 object-cover"
+              />
+              <div className="text-xs">
+                <p className="font-medium text-white">
+                  {eqName.trim() || 'Live Thumbnail Preview'}
+                </p>
+                <p className="text-[11px] text-amber-400">
+                  {eqImageUrl ? 'Custom photo ready' : `Auto-matched · ${previewImageSrc}`}
+                </p>
+              </div>
+              {eqImageUrl && (
+                <button
+                  type="button"
+                  onClick={() => setEqImageUrl('')}
+                  className="ml-1 inline-flex items-center gap-1 rounded-md border border-zinc-700 px-2 py-1 text-[11px] text-zinc-300 hover:border-red-500/50 hover:text-red-300"
+                >
+                  <X className="h-3 w-3" />
+                  <span>Remove</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <form onSubmit={handleAddEquipment} className="mt-4 space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:items-end">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-400">
+                  Equipment Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={eqName}
+                  onChange={(e) => setEqName(e.target.value)}
+                  placeholder="Commercial Treadmill #1"
+                  className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-sm text-white placeholder-zinc-500 outline-none focus:border-red-600"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-400">Category</label>
+                <select
+                  value={eqCategory}
+                  onChange={(e) => setEqCategory(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-sm text-white outline-none focus:border-red-600"
+                >
+                  <option value="Cardio">Cardio</option>
+                  <option value="Free Weights">Free Weights</option>
+                  <option value="Machines">Machines</option>
+                  <option value="Racks & Benches">Racks &amp; Benches</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-400">
+                  Purchase Date (optional)
+                </label>
+                <input
+                  type="date"
+                  value={eqPurchaseDate}
+                  onChange={(e) => setEqPurchaseDate(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-sm text-white outline-none focus:border-red-600"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={addingEq || compressingAddPhoto}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-60"
               >
-                <option value="Cardio">Cardio</option>
-                <option value="Free Weights">Free Weights</option>
-                <option value="Machines">Machines</option>
-                <option value="Racks & Benches">Racks &amp; Benches</option>
-              </select>
+                <Plus className="h-3.5 w-3.5" />
+                <span>{addingEq ? 'Adding...' : 'Save Equipment'}</span>
+              </button>
             </div>
 
-            <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-400">
-                Purchase Date (optional)
-              </label>
-              <input
-                type="date"
-                value={eqPurchaseDate}
-                onChange={(e) => setEqPurchaseDate(e.target.value)}
-                className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-sm text-white outline-none focus:border-red-600"
-              />
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-700 bg-[#070709] px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-red-600/50 hover:text-white">
+                  <Camera className="h-3.5 w-3.5 text-red-500" />
+                  <span>
+                    {compressingAddPhoto
+                      ? 'Compressing...'
+                      : eqImageUrl
+                        ? 'Replace Machine Photo'
+                        : 'Upload / Take Photo'}
+                  </span>
+                  <input
+                    ref={addPhotoInputRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={(e) => void handleUploadEquipmentPhoto(e, 'add')}
+                    className="hidden"
+                  />
+                </label>
+                <span className="text-[11px] text-zinc-500">
+                  Optional · Auto-compressed up to 800px before saving
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowAddEquipmentForm(false)}
+                className="rounded-lg border border-zinc-800 bg-[#070709] px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800"
+              >
+                Cancel
+              </button>
             </div>
-
-            <button
-              type="submit"
-              disabled={addingEq || compressingAddPhoto}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-60"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>{addingEq ? 'Adding...' : 'Add Equipment'}</span>
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-700 bg-[#070709] px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-red-600/50 hover:text-white">
-              <Camera className="h-3.5 w-3.5 text-red-500" />
-              <span>
-                {compressingAddPhoto
-                  ? 'Compressing...'
-                  : eqImageUrl
-                    ? 'Replace Machine Photo'
-                    : 'Upload / Take Photo'}
-              </span>
-              <input
-                ref={addPhotoInputRef}
-                type="file"
-                accept="image/*"
-                capture="environment"
-                onChange={(e) => void handleUploadEquipmentPhoto(e, 'add')}
-                className="hidden"
-              />
-            </label>
-            <span className="text-[11px] text-zinc-500">
-              Optional · Auto-compressed up to 800px before saving
-            </span>
-          </div>
-        </form>
-      </section>
+          </form>
+        </section>
+      )}
 
       {/* Equipment Grid */}
-      <section className="space-y-4">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-white">
-          Equipment Inventory ({equipmentList.length})
-        </h2>
+      {facilityTab === 'equipment' && (
+        <section className="space-y-4">
 
         {loading ? (
           <FacilityListSkeleton cards={3} />
@@ -2211,14 +2448,19 @@ export function OwnerFacilityPage() {
                           </div>
                         </div>
 
-                        {eq.lastServicedAt && (
-                          <p className="tabular-nums mt-3 text-[11px] text-zinc-500">
-                            Last serviced: {new Date(eq.lastServicedAt).toLocaleDateString('en-IN')}
-                          </p>
-                        )}
+                        <div className="mt-3 min-h-[18px] text-[11px] text-zinc-500">
+                          {eq.lastServicedAt ? (
+                            <span className="tabular-nums">
+                              Last serviced:{' '}
+                              {new Date(eq.lastServicedAt).toLocaleDateString('en-IN')}
+                            </span>
+                          ) : (
+                            <span>No service history logged</span>
+                          )}
+                        </div>
                       </div>
 
-                      <div className="mt-4 flex items-center gap-2">
+                      <div className="mt-4 flex items-center gap-2 border-t border-zinc-800/70 pt-3">
                         <button
                           type="button"
                           disabled={busyId === eq.id}
@@ -2253,28 +2495,79 @@ export function OwnerFacilityPage() {
             })}
           </div>
         )}
-      </section>
+        </section>
+      )}
 
       {/* Complaint Triage */}
-      <section className="space-y-4">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-white">
-          Complaint Triage ({complaints.length})
-        </h2>
+      {facilityTab === 'complaints' && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/90 px-5 py-4 shadow-md">
+            <div>
+              <h2 className="text-sm font-bold uppercase tracking-wider text-white">
+                Complaint Triage
+              </h2>
+              <p className="tabular-nums text-xs text-zinc-400">
+                {openComplaints.length} open · {complaints.length} total
+              </p>
+            </div>
 
-        {loading ? (
-          <FacilityListSkeleton cards={3} />
-        ) : sortedComplaints.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/40 p-8 text-center text-xs text-zinc-500">
-            No complaints reported yet.
+            <div className="inline-flex rounded-lg border border-zinc-800 bg-[#070709] p-1 text-xs">
+              <button
+                type="button"
+                onClick={() => setComplaintFilter('OPEN')}
+                className={`rounded-md px-3 py-1 font-bold uppercase tracking-wider transition ${
+                  complaintFilter === 'OPEN'
+                    ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 text-white'
+                    : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                Open ({openComplaints.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setComplaintFilter('ALL')}
+                className={`rounded-md px-3 py-1 font-bold uppercase tracking-wider transition ${
+                  complaintFilter === 'ALL'
+                    ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 text-white'
+                    : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                All ({complaints.length})
+              </button>
+            </div>
           </div>
-        ) : (
-          <div className="space-y-3">
-            {sortedComplaints.map((complaint) => (
+
+          {loading ? (
+            <FacilityListSkeleton cards={3} />
+          ) : displayedComplaints.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/40 p-8 text-center text-xs text-zinc-400">
+              {complaintFilter === 'OPEN'
+                ? 'All clear — no open complaints right now.'
+                : 'No complaints reported yet.'}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {displayedComplaints.map((complaint) => {
+              const isResolved = complaint.status === 'RESOLVED';
+              const hasAiNote = Boolean(complaint.aiReason || complaint.recommendedAction);
+              const isAiNoteExpanded = !isResolved || Boolean(expandedAiNoteIds[complaint.id]);
+              const aiBorderAccent =
+                complaint.severity === 'CRITICAL'
+                  ? 'border-l-red-400/60'
+                  : complaint.severity === 'HIGH'
+                    ? 'border-l-amber-400/55'
+                    : 'border-l-indigo-400/50';
+
+              return (
               <div
                 key={complaint.id}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-5 shadow-md transition hover:border-red-600/40 sm:flex-row sm:items-center"
+                className={`flex flex-col justify-between gap-4 rounded-2xl border p-5 shadow-md transition sm:flex-row sm:items-start ${
+                  isResolved
+                    ? 'border-zinc-800/55 bg-zinc-900/55 opacity-80 hover:border-zinc-700/80'
+                    : 'border-zinc-800/80 bg-zinc-900/90 hover:border-red-600/40'
+                }`}
               >
-                <div className="flex min-w-0 items-start gap-3">
+                <div className="flex min-w-0 flex-1 items-start gap-3">
                   {complaint.equipment && (
                     <img
                       src={getEquipmentImage(
@@ -2287,7 +2580,7 @@ export function OwnerFacilityPage() {
                       className="h-12 w-12 shrink-0 rounded-lg border border-zinc-700 object-cover"
                     />
                   )}
-                  <div className="min-w-0 space-y-1.5">
+                  <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${getSeverityBadge(complaint.severity)}`}
@@ -2313,17 +2606,38 @@ export function OwnerFacilityPage() {
                     </div>
                     <h3 className="text-sm font-semibold text-white">{complaint.title}</h3>
                     <p className="text-xs text-zinc-400">{complaint.description}</p>
-                    {(complaint.aiReason || complaint.recommendedAction) && (
-                      <div className="space-y-1 rounded-xl border border-zinc-800/90 bg-[#070709]/90 p-2.5 text-[11px]">
+                    {hasAiNote && isResolved && (
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedAiNoteIds((prev) => ({
+                              ...prev,
+                              [complaint.id]: !prev[complaint.id],
+                            }))
+                          }
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-200"
+                        >
+                          <span>{isAiNoteExpanded ? 'Hide AI note' : 'View AI note'}</span>
+                        </button>
+                      </div>
+                    )}
+                    {hasAiNote && isAiNoteExpanded && (
+                      <div
+                        className={`w-full space-y-1.5 rounded-xl border border-zinc-800/80 border-l-2 ${aiBorderAccent} bg-[#070709]/85 p-3 text-xs`}
+                      >
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                          ✦ AI Triage Note
+                        </p>
                         {complaint.aiReason && (
-                          <p className="text-zinc-300">
-                            <span className="font-bold text-amber-400">AI Reason:</span>{' '}
+                          <p className="leading-relaxed text-zinc-300">
+                            <span className="font-semibold text-white">Reason:</span>{' '}
                             {complaint.aiReason}
                           </p>
                         )}
                         {complaint.recommendedAction && (
-                          <p className="text-zinc-300">
-                            <span className="font-bold text-red-400">Recommended Action:</span>{' '}
+                          <p className="leading-relaxed text-zinc-300">
+                            <span className="font-semibold text-white">Action:</span>{' '}
                             {complaint.recommendedAction}
                           </p>
                         )}
@@ -2351,12 +2665,12 @@ export function OwnerFacilityPage() {
                     )}
                     <p className="tabular-nums text-[11px] text-zinc-500">
                       Reported by {complaint.reportedBy?.fullName ?? 'Member'} ·{' '}
-                      {new Date(complaint.createdAt).toLocaleString('en-IN')}
+                      {formatIstDateTime12h(complaint.createdAt, { includeYear: true })}
                     </p>
                   </div>
                 </div>
 
-                {complaint.status !== 'RESOLVED' && (
+                {!isResolved && (
                   <div className="flex shrink-0 flex-wrap gap-2">
                     {complaint.status !== 'IN_PROGRESS' && (
                       <button
@@ -2379,10 +2693,12 @@ export function OwnerFacilityPage() {
                   </div>
                 )}
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
-      </section>
+        </section>
+      )}
 
       {lightboxImageUrl && (
         <div

@@ -40,6 +40,9 @@ const MemberEquipmentPage = lazy(() =>
 const MemberCoachPage = lazy(() =>
   import('./pages/MemberDashboard.tsx').then((m) => ({ default: m.MemberCoachPage })),
 );
+const MemberSettingsPage = lazy(() =>
+  import('./pages/MemberSettingsPage.tsx').then((m) => ({ default: m.MemberSettingsPage })),
+);
 
 const OwnerLayout = lazy(() =>
   import('./pages/OwnerDashboard.tsx').then((m) => ({ default: m.OwnerLayout })),
@@ -52,6 +55,9 @@ const OwnerMembersPage = lazy(() =>
 );
 const OwnerFacilityPage = lazy(() =>
   import('./pages/OwnerDashboard.tsx').then((m) => ({ default: m.OwnerFacilityPage })),
+);
+const OwnerSettingsPage = lazy(() =>
+  import('./pages/OwnerSettingsPage.tsx').then((m) => ({ default: m.OwnerSettingsPage })),
 );
 
 function RouteFallbackLoader() {
@@ -95,6 +101,7 @@ export function App() {
                 <Route path="/member/pass" element={<MemberPassPage />} />
                 <Route path="/member/equipment" element={<MemberEquipmentPage />} />
                 <Route path="/member/coach" element={<MemberCoachPage />} />
+                <Route path="/member/settings" element={<MemberSettingsPage />} />
               </Route>
             </Route>
 
@@ -104,6 +111,7 @@ export function App() {
                 <Route path="/owner" element={<OwnerOverviewPage />} />
                 <Route path="/owner/members" element={<OwnerMembersPage />} />
                 <Route path="/owner/facility" element={<OwnerFacilityPage />} />
+                <Route path="/owner/settings" element={<OwnerSettingsPage />} />
               </Route>
             </Route>
 

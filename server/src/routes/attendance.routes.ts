@@ -1,14 +1,31 @@
 import { Router, type Request, type Response } from 'express';
 import { prisma } from '../lib/prisma.js';
 import {
-  getCachedGymSchedule,
-  normalizeClosedDays,
   setCachedGymSchedule,
   type GymScheduleSnapshot,
   type WeekdayCode,
 } from '../lib/gymTimingsCache.js';
 import { authenticate } from '../middleware/auth.js';
-import { getStartOfTodayIst, THREE_HOURS_MS } from '../jobs/attendanceCleanup.js';
+import {
+  autoCheckoutStaleSessions,
+  getStartOfTodayIst,
+  THREE_HOURS_MS,
+} from '../jobs/attendanceCleanup.js';
+import {
+  buildScheduleSnapshot,
+  evaluateCheckInAvailability,
+  getIstWeekdayCode,
+  HOUR_MS,
+  IST_OFFSET_MS,
+  parseHhmmToMinutes,
+} from '../lib/gymSchedule.js';
+import {
+  computeStreaksFromDates,
+  getMondayWeekdayIndex,
+  isSundayKey,
+  shiftDateKey,
+  toIstDateKey,
+} from '../lib/streak.js';
 
 const router = Router();
 
@@ -17,29 +34,6 @@ function getCrowdStatus(occupancyPercent: number): 'QUIET' | 'MODERATE' | 'BUSY'
   if (occupancyPercent >= 75) return 'BUSY';
   if (occupancyPercent >= 40) return 'MODERATE';
   return 'QUIET';
-}
-
-const IST_FORMATTER = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Asia/Kolkata',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
-
-function toIstDateKey(date: Date): string {
-  return IST_FORMATTER.format(date);
-}
-
-function shiftDateKey(dateKey: string, deltaDays: number): string {
-  const [y, m, d] = dateKey.split('-').map(Number);
-  const dt = new Date(Date.UTC(y!, m! - 1, d! + deltaDays));
-  return dt.toISOString().slice(0, 10);
-}
-
-function getMondayWeekdayIndex(dateKey: string): number {
-  const [y, m, d] = dateKey.split('-').map(Number);
-  const jsDay = new Date(Date.UTC(y!, m! - 1, d!)).getUTCDay(); // 0=Sun..6=Sat
-  return (jsDay + 6) % 7; // 0=Mon..6=Sun
 }
 
 function extractQrCode(rawInput: string): string {
@@ -73,7 +67,19 @@ router.post('/scan', authenticate, async (req: Request, res: Response): Promise<
     const [gym, activeSub] = await Promise.all([
       prisma.gym.findUnique({
         where: { id: authUser.gymId },
-        select: { id: true, masterQrCode: true },
+        select: {
+          id: true,
+          masterQrCode: true,
+          maxCapacity: true,
+          isSplitShift: true,
+          openTime: true,
+          closeTime: true,
+          morningOpen: true,
+          morningClose: true,
+          eveningOpen: true,
+          eveningClose: true,
+          closedDays: true,
+        },
       }),
       authUser.role !== 'OWNER'
         ? prisma.subscription.findFirst({
@@ -103,76 +109,98 @@ router.post('/scan', authenticate, async (req: Request, res: Response): Promise<
       return;
     }
 
+    const schedule = buildScheduleSnapshot(gym);
+    setCachedGymSchedule(gym.id, schedule);
+
+    // Close any expired (>3h) or finished-shift open sessions for this gym before toggling
+    await autoCheckoutStaleSessions(gym.id);
+
     const startOfToday = getStartOfTodayIst();
     const threeHoursAgo = new Date(Date.now() - THREE_HOURS_MS);
     const activeCutoff = new Date(Math.max(startOfToday.getTime(), threeHoursAgo.getTime()));
 
-    // Auto-close any forgotten open session for this member older than 3 hours before toggling scan
-    const staleMemberLogs = await prisma.attendanceLog.findMany({
-      where: {
-        userId: authUser.userId,
-        gymId: gym.id,
-        checkOutTime: null,
-        checkInTime: { lt: threeHoursAgo },
-      },
-      select: { id: true, checkInTime: true },
-    });
-
-    if (staleMemberLogs.length > 0) {
-      await prisma.$transaction(
-        staleMemberLogs.map((stale) => {
-          const checkOutTime = new Date(stale.checkInTime.getTime() + THREE_HOURS_MS);
-          return prisma.attendanceLog.update({
-            where: { id: stale.id },
-            data: { checkOutTime, durationMinutes: 180 },
-          });
-        }),
-      );
-    }
-
-    const openLog = await prisma.attendanceLog.findFirst({
-      where: {
-        userId: authUser.userId,
-        gymId: gym.id,
-        checkOutTime: null,
-        checkInTime: { gte: activeCutoff },
-      },
-      orderBy: { checkInTime: 'desc' },
-    });
-
-    let action: 'CHECK_IN' | 'CHECK_OUT';
-    let log;
-
-    if (openLog) {
+    const txResult = await prisma.$transaction(async (tx) => {
       const now = new Date();
-      const durationMinutes = Math.max(
-        0,
-        Math.round((now.getTime() - openLog.checkInTime.getTime()) / 60000),
-      );
-      log = await prisma.attendanceLog.update({
-        where: { id: openLog.id },
-        data: { checkOutTime: now, durationMinutes },
-      });
-      action = 'CHECK_OUT';
-    } else {
-      log = await prisma.attendanceLog.create({
-        data: {
+      const recentCooldownCutoff = new Date(now.getTime() - 3_000);
+
+      const recentScan = await tx.attendanceLog.findFirst({
+        where: {
           userId: authUser.userId,
           gymId: gym.id,
+          OR: [
+            { checkInTime: { gte: recentCooldownCutoff } },
+            { checkOutTime: { gte: recentCooldownCutoff } },
+          ],
+        },
+        select: { id: true },
+      });
+
+      if (recentScan) {
+        return { kind: 'CONFLICT' as const };
+      }
+
+      const openLog = await tx.attendanceLog.findFirst({
+        where: {
+          userId: authUser.userId,
+          gymId: gym.id,
+          checkOutTime: null,
+          checkInTime: { gte: activeCutoff },
+        },
+        orderBy: { checkInTime: 'desc' },
+      });
+
+      let action: 'CHECK_IN' | 'CHECK_OUT';
+      let log;
+
+      if (openLog) {
+        const durationMinutes = Math.max(
+          0,
+          Math.round((now.getTime() - openLog.checkInTime.getTime()) / 60000),
+        );
+        log = await tx.attendanceLog.update({
+          where: { id: openLog.id },
+          data: { checkOutTime: now, durationMinutes },
+        });
+        action = 'CHECK_OUT';
+      } else {
+        const availability = evaluateCheckInAvailability(schedule, now);
+        if (!availability.allowed) {
+          return { kind: 'BLOCKED' as const, reason: availability.reason };
+        }
+
+        log = await tx.attendanceLog.create({
+          data: {
+            userId: authUser.userId,
+            gymId: gym.id,
+          },
+        });
+        action = 'CHECK_IN';
+      }
+
+      const liveCount = await tx.attendanceLog.count({
+        where: {
+          gymId: gym.id,
+          checkOutTime: null,
+          checkInTime: { gte: activeCutoff },
         },
       });
-      action = 'CHECK_IN';
-    }
 
-    const liveCount = await prisma.attendanceLog.count({
-      where: {
-        gymId: gym.id,
-        checkOutTime: null,
-        checkInTime: { gte: activeCutoff },
-      },
+      return { kind: 'OK' as const, action, log, liveCount };
     });
 
-    res.json({ action, log, liveCount });
+    if (txResult.kind === 'CONFLICT') {
+      res.status(409).json({
+        error: 'Scan already processed. Please wait a moment before scanning again.',
+      });
+      return;
+    }
+
+    if (txResult.kind === 'BLOCKED') {
+      res.status(403).json({ error: txResult.reason });
+      return;
+    }
+
+    res.json({ action: txResult.action, log: txResult.log, liveCount: txResult.liveCount });
   } catch (error) {
     console.error('attendance scan error:', error);
     res.status(500).json({ error: 'Failed to process attendance scan.' });
@@ -183,6 +211,9 @@ router.post('/scan', authenticate, async (req: Request, res: Response): Promise<
 router.get('/live', authenticate, async (req: Request, res: Response): Promise<void> => {
   try {
     const authUser = req.user!;
+    // Ensure finished-shift and >3h open sessions are closed immediately so live floor count stays accurate
+    await autoCheckoutStaleSessions(authUser.gymId);
+
     const startOfToday = getStartOfTodayIst();
     const activeCutoff = new Date(
       Math.max(startOfToday.getTime(), Date.now() - THREE_HOURS_MS),
@@ -191,7 +222,18 @@ router.get('/live', authenticate, async (req: Request, res: Response): Promise<v
     const [gym, activeCount, recentLogs] = await Promise.all([
       prisma.gym.findUnique({
         where: { id: authUser.gymId },
-        select: { id: true, maxCapacity: true },
+        select: {
+          id: true,
+          maxCapacity: true,
+          isSplitShift: true,
+          openTime: true,
+          closeTime: true,
+          morningOpen: true,
+          morningClose: true,
+          eveningOpen: true,
+          eveningClose: true,
+          closedDays: true,
+        },
       }),
       prisma.attendanceLog.count({
         where: {
@@ -201,7 +243,10 @@ router.get('/live', authenticate, async (req: Request, res: Response): Promise<v
         },
       }),
       prisma.attendanceLog.findMany({
-        where: { gymId: authUser.gymId },
+        where: {
+          gymId: authUser.gymId,
+          ...(authUser.role === 'OWNER' ? {} : { userId: authUser.userId }),
+        },
         select: {
           id: true,
           userId: true,
@@ -223,6 +268,10 @@ router.get('/live', authenticate, async (req: Request, res: Response): Promise<v
       return;
     }
 
+    const schedule = buildScheduleSnapshot(gym);
+    setCachedGymSchedule(gym.id, schedule);
+    const checkInAvailability = evaluateCheckInAvailability(schedule, new Date());
+
     const occupancyPercent =
       gym.maxCapacity > 0 ? Math.round((activeCount / gym.maxCapacity) * 100) : 0;
     const status = getCrowdStatus(occupancyPercent);
@@ -233,6 +282,19 @@ router.get('/live', authenticate, async (req: Request, res: Response): Promise<v
       maxCapacity: gym.maxCapacity,
       occupancyPercent,
       status,
+      availability: checkInAvailability.allowed
+        ? { isOpen: true, notice: null }
+        : { isOpen: false, notice: checkInAvailability.reason },
+      timings: {
+        isSplitShift: schedule.isSplitShift,
+        openTime: schedule.openTime,
+        closeTime: schedule.closeTime,
+        morningOpen: schedule.morningOpen,
+        morningClose: schedule.morningClose,
+        eveningOpen: schedule.eveningOpen,
+        eveningClose: schedule.eveningClose,
+        closedDays: schedule.closedDays,
+      },
       recentLogs,
     });
   } catch (error) {
@@ -254,53 +316,14 @@ router.get('/streak', authenticate, async (req: Request, res: Response): Promise
       orderBy: { checkInTime: 'desc' },
     });
 
-    const uniqueDateSet = new Set<string>();
-    for (const entry of logs) {
-      uniqueDateSet.add(toIstDateKey(entry.checkInTime));
-    }
-
-    const todayKey = toIstDateKey(new Date());
-    const isSundayKey = (dateKey: string): boolean => getMondayWeekdayIndex(dateKey) === 6;
-    const checkedInToday = uniqueDateSet.has(todayKey);
-
-    let cursor = todayKey;
-    if (!uniqueDateSet.has(cursor)) {
-      cursor = shiftDateKey(cursor, -1);
-      if (isSundayKey(cursor) && !uniqueDateSet.has(cursor)) {
-        cursor = shiftDateKey(cursor, -1);
-      }
-    }
-
-    let currentStreak = 0;
-    while (cursor) {
-      if (uniqueDateSet.has(cursor)) {
-        currentStreak += 1;
-        cursor = shiftDateKey(cursor, -1);
-      } else if (isSundayKey(cursor)) {
-        // Sunday is a protected rest day and never breaks a Mon-Sat streak.
-        cursor = shiftDateKey(cursor, -1);
-      } else {
-        break;
-      }
-    }
-
-    const sortedDatesAsc = Array.from(uniqueDateSet).sort();
-    let longestStreak = 0;
-    let run = 0;
-    let prevDate: string | null = null;
-    for (const dtKey of sortedDatesAsc) {
-      const consecutive =
-        prevDate !== null &&
-        (shiftDateKey(prevDate, 1) === dtKey ||
-          (isSundayKey(shiftDateKey(prevDate, 1)) && shiftDateKey(prevDate, 2) === dtKey));
-      if (consecutive) {
-        run += 1;
-      } else {
-        run = 1;
-      }
-      if (run > longestStreak) longestStreak = run;
-      prevDate = dtKey;
-    }
+    const {
+      currentStreak,
+      longestStreak,
+      checkedInToday,
+      uniqueDateSet,
+      sortedDatesAsc,
+      todayKey,
+    } = computeStreaksFromDates(logs.map((entry) => entry.checkInTime));
 
     const thirtyDaysAgoKey = shiftDateKey(todayKey, -29);
     const fortyFiveDaysAgoKey = shiftDateKey(todayKey, -44);
@@ -348,34 +371,6 @@ router.get('/streak', authenticate, async (req: Request, res: Response): Promise
   }
 });
 
-const IST_OFFSET_MS = 330 * 60 * 1000;
-const HOUR_MS = 60 * 60 * 1000;
-
-function parseHhmmToMinutes(hhmm: string, fallback: number): number {
-  const parts = hhmm.split(':');
-  if (parts.length !== 2) return fallback;
-  const h = Number(parts[0]);
-  const m = Number(parts[1]);
-  if (!Number.isFinite(h) || !Number.isFinite(m)) return fallback;
-  return h * 60 + m;
-}
-
-const WEEKDAY_CODES_BY_UTC_DAY: readonly WeekdayCode[] = [
-  'SUN',
-  'MON',
-  'TUE',
-  'WED',
-  'THU',
-  'FRI',
-  'SAT',
-];
-
-function getIstWeekdayCode(dateKey: string): WeekdayCode {
-  const [y, m, d] = dateKey.split('-').map(Number);
-  const utcDay = new Date(Date.UTC(y!, m! - 1, d!)).getUTCDay();
-  return WEEKDAY_CODES_BY_UTC_DAY[utcDay] ?? 'MON';
-}
-
 function isHourOpenInSchedule(hour: number, timings: GymScheduleSnapshot): boolean {
   if (timings.closedDays.length >= 7) {
     return false;
@@ -415,25 +410,22 @@ router.get('/peak-hours', authenticate, async (req: Request, res: Response): Pro
   try {
     const authUser = req.user!;
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-    const cachedSchedule = getCachedGymSchedule(authUser.gymId);
 
     const [gymRow, logs] = await Promise.all([
-      cachedSchedule
-        ? Promise.resolve(null)
-        : prisma.gym.findUnique({
-            where: { id: authUser.gymId },
-            select: {
-              maxCapacity: true,
-              isSplitShift: true,
-              openTime: true,
-              closeTime: true,
-              morningOpen: true,
-              morningClose: true,
-              eveningOpen: true,
-              eveningClose: true,
-              closedDays: true,
-            },
-          }),
+      prisma.gym.findUnique({
+        where: { id: authUser.gymId },
+        select: {
+          maxCapacity: true,
+          isSplitShift: true,
+          openTime: true,
+          closeTime: true,
+          morningOpen: true,
+          morningClose: true,
+          eveningOpen: true,
+          eveningClose: true,
+          closedDays: true,
+        },
+      }),
       prisma.attendanceLog.findMany({
         where: {
           gymId: authUser.gymId,
@@ -446,26 +438,13 @@ router.get('/peak-hours', authenticate, async (req: Request, res: Response): Pro
       }),
     ]);
 
-    let schedule: GymScheduleSnapshot | null = cachedSchedule;
-    if (!schedule && gymRow) {
-      schedule = {
-        maxCapacity: gymRow.maxCapacity,
-        isSplitShift: gymRow.isSplitShift,
-        openTime: gymRow.openTime,
-        closeTime: gymRow.closeTime,
-        morningOpen: gymRow.morningOpen,
-        morningClose: gymRow.morningClose,
-        eveningOpen: gymRow.eveningOpen,
-        eveningClose: gymRow.eveningClose,
-        closedDays: normalizeClosedDays(gymRow.closedDays),
-      };
-      setCachedGymSchedule(authUser.gymId, schedule);
-    }
-
-    if (!schedule) {
+    if (!gymRow) {
       res.status(404).json({ error: 'Gym not found.' });
       return;
     }
+
+    const schedule = buildScheduleSnapshot(gymRow);
+    setCachedGymSchedule(authUser.gymId, schedule);
 
     const closedDaySet = new Set<WeekdayCode>(schedule.closedDays);
     const todayIstKey = toIstDateKey(new Date());
@@ -530,7 +509,7 @@ router.get('/peak-hours', authenticate, async (req: Request, res: Response): Pro
       };
     });
 
-    res.setHeader('Cache-Control', 'private, max-age=30');
+    res.setHeader('Cache-Control', 'no-store');
     res.json({
       maxCapacity: schedule.maxCapacity,
       sampleDays: activeOpenIstDays.size,

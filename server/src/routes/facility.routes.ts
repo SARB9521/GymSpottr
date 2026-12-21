@@ -2,7 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import type { ComplaintSeverity, ComplaintStatus, EquipmentStatus } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { analyzeComplaintPriority, findDuplicateComplaint } from '../lib/aiService.js';
-import { generateCode, getRouteParam } from '../lib/utils.js';
+import { generateCode, getRouteParam, sanitizeImageUrl } from '../lib/utils.js';
 import { authenticate, requireOwner } from '../middleware/auth.js';
 
 const router = Router();
@@ -20,18 +20,6 @@ const VALID_EQUIPMENT_STATUSES = new Set<EquipmentStatus>([
   'NEEDS_REPAIR',
   'OUT_OF_ORDER',
 ]);
-
-const SAFE_IMAGE_URL_REGEX =
-  /^(https?:\/\/[^\s]+|\/equipment\/[a-z0-9._-]+\.(jpg|jpeg|png|webp)|data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+)$/i;
-
-function sanitizeImageUrl(raw: unknown): { value: string | null; valid: boolean } {
-  if (raw === undefined || raw === null) return { value: null, valid: true };
-  if (typeof raw !== 'string') return { value: null, valid: false };
-  const trimmed = raw.trim();
-  if (!trimmed) return { value: null, valid: true };
-  if (!SAFE_IMAGE_URL_REGEX.test(trimmed)) return { value: null, valid: false };
-  return { value: trimmed, valid: true };
-}
 
 async function generateUniqueEquipmentQr(): Promise<string> {
   for (let i = 0; i < 5; i++) {
@@ -380,31 +368,33 @@ router.post('/complaints', authenticate, async (req: Request, res: Response): Pr
     }
 
     const cleanEquipmentId = equipmentId?.trim() || null;
-    let equipmentName: string | null = null;
-    if (cleanEquipmentId) {
-      const equipment = await prisma.equipment.findFirst({
-        where: { id: cleanEquipmentId, gymId: authUser.gymId },
-      });
-      if (!equipment) {
-        res.status(404).json({ error: 'Equipment not found in this gym.' });
-        return;
-      }
-      equipmentName = equipment.name;
+    const [equipment, openComplaints] = await Promise.all([
+      cleanEquipmentId
+        ? prisma.equipment.findFirst({
+            where: { id: cleanEquipmentId, gymId: authUser.gymId },
+            select: { id: true, name: true },
+          })
+        : Promise.resolve(null),
+      prisma.complaint.findMany({
+        where: {
+          gymId: authUser.gymId,
+          status: { in: ['OPEN', 'IN_PROGRESS'] },
+        },
+        include: {
+          equipment: { select: { id: true, name: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
+
+    if (cleanEquipmentId && !equipment) {
+      res.status(404).json({ error: 'Equipment not found in this gym.' });
+      return;
     }
+    const equipmentName = equipment?.name ?? null;
 
     const cleanTitle = title.trim();
     const cleanDescription = description.trim();
-
-    const openComplaints = await prisma.complaint.findMany({
-      where: {
-        gymId: authUser.gymId,
-        status: { in: ['OPEN', 'IN_PROGRESS'] },
-      },
-      include: {
-        equipment: { select: { id: true, name: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
 
     let matchedComplaint = complaintId
       ? openComplaints.find((c) => c.id === complaintId)
@@ -461,44 +451,76 @@ router.post('/complaints', authenticate, async (req: Request, res: Response): Pr
         return;
       }
 
-      const updatedComplaint = await prisma.$transaction(async (tx) => {
-        await tx.complaintUpvote.create({
-          data: {
-            complaintId: matchedComplaint.id,
-            userId: authUser.userId,
-          },
+      try {
+        const updatedComplaint = await prisma.$transaction(async (tx) => {
+          await tx.complaintUpvote.create({
+            data: {
+              complaintId: matchedComplaint.id,
+              userId: authUser.userId,
+            },
+          });
+
+          const incremented = await tx.complaint.update({
+            where: { id: matchedComplaint.id },
+            data: {
+              upvoteCount: { increment: 1 },
+            },
+            select: {
+              id: true,
+              upvoteCount: true,
+              severity: true,
+              priorityScore: true,
+            },
+          });
+
+          const nextSeverity = escalateSeverity(incremented.severity, incremented.upvoteCount);
+          const escalatedPriority =
+            nextSeverity === 'CRITICAL'
+              ? Math.max(incremented.priorityScore, 92)
+              : nextSeverity === 'HIGH'
+                ? Math.max(incremented.priorityScore, 75)
+                : incremented.priorityScore;
+
+          return tx.complaint.update({
+            where: { id: matchedComplaint.id },
+            data: {
+              severity: nextSeverity,
+              priorityScore: escalatedPriority,
+            },
+            include: {
+              equipment: true,
+              reportedBy: { select: { id: true, fullName: true, role: true } },
+            },
+          });
         });
 
-        const newUpvoteCount = matchedComplaint.upvoteCount + 1;
-        const nextSeverity = escalateSeverity(matchedComplaint.severity, newUpvoteCount);
-        const escalatedPriority =
-          nextSeverity === 'CRITICAL'
-            ? Math.max(matchedComplaint.priorityScore, 92)
-            : nextSeverity === 'HIGH'
-              ? Math.max(matchedComplaint.priorityScore, 75)
-              : matchedComplaint.priorityScore;
-
-        return tx.complaint.update({
-          where: { id: matchedComplaint.id },
-          data: {
-            upvoteCount: newUpvoteCount,
-            severity: nextSeverity,
-            priorityScore: escalatedPriority,
-          },
-          include: {
-            equipment: true,
-            reportedBy: { select: { id: true, fullName: true, role: true } },
-          },
+        res.json({
+          deduplicated: true,
+          alreadyUpvoted: false,
+          message: 'AI matched an open ticket—your upvote was added to boost priority!',
+          complaint: { ...updatedComplaint, hasUpvoted: true },
         });
-      });
-
-      res.json({
-        deduplicated: true,
-        alreadyUpvoted: false,
-        message: 'AI matched an open ticket—your upvote was added to boost priority!',
-        complaint: { ...updatedComplaint, hasUpvoted: true },
-      });
-      return;
+        return;
+      } catch (upvoteErr) {
+        const code = (upvoteErr as { code?: string })?.code;
+        if (code === 'P2002') {
+          const currentComplaint = await prisma.complaint.findUniqueOrThrow({
+            where: { id: matchedComplaint.id },
+            include: {
+              equipment: true,
+              reportedBy: { select: { id: true, fullName: true, role: true } },
+            },
+          });
+          res.json({
+            deduplicated: true,
+            alreadyUpvoted: true,
+            message: 'You already reported or upvoted this open issue.',
+            complaint: { ...currentComplaint, hasUpvoted: true },
+          });
+          return;
+        }
+        throw upvoteErr;
+      }
     }
 
     const imageCheck = sanitizeImageUrl(imageUrl);

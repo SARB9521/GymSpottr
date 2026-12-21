@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../lib/prisma.js';
-import { generateCode, sanitizeUser, signAuthToken } from '../lib/utils.js';
+import { generateCode, normalizeIndianPhone, sanitizeUser, signAuthToken } from '../lib/utils.js';
 import { authenticate } from '../middleware/auth.js';
 
 const router = Router();
@@ -17,17 +17,6 @@ const DEFAULT_PLANS = [
   },
   { name: 'Yearly', billingCycle: 'YEARLY', durationDays: 365, price: 10000, maxFreezeDays: 30 },
 ];
-
-function normalizeIndianPhone(rawPhone: string): string | null {
-  const digitsOnly = rawPhone.replace(/\D/g, '');
-  const tenDigits = digitsOnly.startsWith('91') && digitsOnly.length === 12
-    ? digitsOnly.slice(2)
-    : digitsOnly;
-  if (!/^[6-9]\d{9}$/.test(tenDigits)) {
-    return null;
-  }
-  return `+91${tenDigits}`;
-}
 
 async function generateUniqueGymQr(): Promise<string> {
   for (let i = 0; i < 5; i++) {
@@ -289,6 +278,97 @@ router.get('/me', authenticate, async (req: Request, res: Response): Promise<voi
   } catch (error) {
     console.error('me error:', error);
     res.status(500).json({ error: 'Failed to load profile.' });
+  }
+});
+
+/** PATCH /api/auth/profile — Update logged-in user's fullName and phone number */
+router.patch('/profile', authenticate, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const authUser = req.user!;
+    const { fullName, phone } = req.body as {
+      fullName?: string;
+      phone?: string;
+    };
+
+    const cleanName = fullName?.trim();
+    if (!cleanName) {
+      res.status(400).json({ error: 'Full name is required.' });
+      return;
+    }
+
+    if (!phone || !phone.trim()) {
+      res.status(400).json({ error: 'Phone number is required.' });
+      return;
+    }
+
+    const normalizedPhone = normalizeIndianPhone(phone);
+    if (!normalizedPhone) {
+      res.status(400).json({
+        error: 'Enter a valid 10-digit Indian mobile number starting with 6-9.',
+      });
+      return;
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: authUser.userId },
+      data: {
+        fullName: cleanName.slice(0, 100),
+        phone: normalizedPhone,
+      },
+    });
+
+    res.json({ user: sanitizeUser(updated) });
+  } catch (error) {
+    console.error('update profile error:', error);
+    res.status(500).json({ error: 'Failed to update profile.' });
+  }
+});
+
+/** PATCH /api/auth/password — Change password after verifying currentPassword */
+router.patch('/password', authenticate, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const authUser = req.user!;
+    const { currentPassword, newPassword } = req.body as {
+      currentPassword?: string;
+      newPassword?: string;
+    };
+
+    if (!currentPassword || !newPassword) {
+      res.status(400).json({ error: 'currentPassword and newPassword are required.' });
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      res.status(400).json({ error: 'New password must be at least 6 characters.' });
+      return;
+    }
+
+    const userRecord = await prisma.user.findUnique({
+      where: { id: authUser.userId },
+      select: { id: true, passwordHash: true },
+    });
+
+    if (!userRecord) {
+      res.status(404).json({ error: 'User not found.' });
+      return;
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, userRecord.passwordHash);
+    if (!isMatch) {
+      res.status(400).json({ error: 'Current password is incorrect.' });
+      return;
+    }
+
+    const nextHash = await bcrypt.hash(newPassword, 10);
+    await prisma.user.update({
+      where: { id: userRecord.id },
+      data: { passwordHash: nextHash },
+    });
+
+    res.json({ ok: true, message: 'Password updated successfully.' });
+  } catch (error) {
+    console.error('change password error:', error);
+    res.status(500).json({ error: 'Failed to update password.' });
   }
 });
 

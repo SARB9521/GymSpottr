@@ -71,7 +71,7 @@ export function TrainingStreakCard({ streak, loading = false }: TrainingStreakCa
   const weeklyMonSatCount = streak.weekDays.filter((d) => !d.isRestDay && d.checkedIn).length;
 
   return (
-    <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40">
+    <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-widest text-red-500">
@@ -98,10 +98,10 @@ export function TrainingStreakCard({ streak, loading = false }: TrainingStreakCa
       <div className="mt-5 grid gap-6 lg:grid-cols-12">
         {/* Left: Hero Streak Counter + 6-Day Active Target + Sunday Rest Icon */}
         <div className="flex flex-col justify-between space-y-4 lg:col-span-6">
-          <div className="rounded-xl border border-zinc-800/90 bg-[#070709] p-5">
-            <div className="flex items-center justify-between gap-3">
+          <div className="rounded-xl border border-zinc-800/90 bg-[#070709] p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div>
-                <p className="tabular-nums text-3xl font-black tracking-tight text-white sm:text-4xl">
+                <p className="tabular-nums text-2xl font-black tracking-tight text-white sm:text-4xl">
                   🔥 {streak.currentStreak} {streak.currentStreak === 1 ? 'Day' : 'Days'} Streak
                 </p>
                 <p className="mt-1 text-xs font-extrabold uppercase tracking-widest text-red-400">
@@ -133,7 +133,7 @@ export function TrainingStreakCard({ streak, loading = false }: TrainingStreakCa
                   {weeklyMonSatCount} / 6 Active Days
                 </span>
               </div>
-              <div className="grid grid-cols-7 gap-2">
+              <div className="grid grid-cols-7 gap-1 sm:gap-2">
                 {streak.weekDays.map((day, index) => {
                   const isSunday = Boolean(day.isRestDay ?? index === 6);
 
@@ -205,8 +205,8 @@ export function TrainingStreakCard({ streak, loading = false }: TrainingStreakCa
         </div>
 
         {/* Right: Compact Monthly Streak Calendar */}
-        <div className="rounded-xl border border-zinc-800/90 bg-[#070709] p-4 lg:col-span-6">
-          <div className="mb-3 flex items-center justify-between">
+        <div className="rounded-xl border border-zinc-800/90 bg-[#070709] p-3.5 sm:p-4 lg:col-span-6">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-extrabold uppercase tracking-wider text-white">
               {MONTH_NAMES[monthIndex]} {year}
             </span>
@@ -230,7 +230,7 @@ export function TrainingStreakCard({ streak, loading = false }: TrainingStreakCa
             <span className="text-amber-400/80">S</span>
           </div>
 
-          <div className="mt-2 grid grid-cols-7 gap-1.5">
+          <div className="mt-2 grid grid-cols-7 gap-1 sm:gap-1.5">
             {calendarCells.map((cell, idx) => {
               if (!cell.day || !cell.dateKey) {
                 return <div key={`empty-${idx}`} className="h-8 rounded-md bg-transparent" />;

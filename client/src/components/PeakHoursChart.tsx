@@ -1,4 +1,5 @@
 import { BarChart3, Clock } from 'lucide-react';
+import { formatTime12h } from '../lib/timeFormat.ts';
 import { PeakHoursSkeletonCard } from './Skeleton.tsx';
 import type { PeakHourEntry, PeakHourStatus, PeakHoursResponse, WeekdayCode } from '../types/index.ts';
 
@@ -41,16 +42,6 @@ function formatHourFull(hour: number): string {
   if (normalized < 12) return `${normalized} AM`;
   if (normalized === 12) return '12 PM';
   return `${normalized - 12} PM`;
-}
-
-function formatTime12h(hhmm: string): string {
-  const [hStr, mStr] = hhmm.split(':');
-  const h = Number(hStr);
-  const m = Number(mStr);
-  if (!Number.isFinite(h) || !Number.isFinite(m)) return hhmm;
-  const suffix = h >= 12 ? 'PM' : 'AM';
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12}:${String(m).padStart(2, '0')} ${suffix}`;
 }
 
 export function formatSchedulePreview(timings: {

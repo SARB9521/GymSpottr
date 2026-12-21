@@ -7,7 +7,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { api, TOKEN_STORAGE_KEY } from '../lib/api.ts';
+import axios from 'axios';
+import { api, isCancelledError, TOKEN_STORAGE_KEY } from '../lib/api.ts';
 import type { Gym, Role, Subscription, User } from '../types/index.ts';
 
 export interface RegisterOwnerPayload {
@@ -74,28 +75,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSubscription(null);
   }, []);
 
-  const refreshProfile = useCallback(async () => {
-    const storedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
-    if (!storedToken) {
-      setLoading(false);
-      return;
-    }
+  const refreshProfile = useCallback(
+    async (signal?: AbortSignal) => {
+      const storedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
+      if (!storedToken) {
+        setLoading(false);
+        return;
+      }
 
-    try {
-      const { data } = await api.get<MeResponseData>('/auth/me');
-      setToken(storedToken);
-      setUser(data.user);
-      setGym(data.gym);
-      setSubscription(data.activeSubscription);
-    } catch {
-      logout();
-    } finally {
-      setLoading(false);
-    }
-  }, [logout]);
+      try {
+        const { data } = await api.get<MeResponseData>('/auth/me', { signal });
+        setToken(storedToken);
+        setUser(data.user);
+        setGym(data.gym);
+        setSubscription(data.activeSubscription);
+      } catch (err) {
+        if (isCancelledError(err)) return;
+        const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+        // Only clear session when the server explicitly rejects the token (401/403),
+        // keeping signed-in state resilient across transient cold starts or network drops.
+        if (status === 401 || status === 403) {
+          logout();
+        }
+      } finally {
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
+      }
+    },
+    [logout],
+  );
 
   useEffect(() => {
-    void refreshProfile();
+    const controller = new AbortController();
+    void refreshProfile(controller.signal);
+    return () => {
+      controller.abort();
+    };
   }, [refreshProfile]);
 
   const persistSession = useCallback((data: AuthResponseData) => {

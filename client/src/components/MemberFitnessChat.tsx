@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Dumbbell, Send, Sparkles } from 'lucide-react';
+import { Dumbbell, Loader2, RotateCcw, Send, Sparkles } from 'lucide-react';
 import { api, getApiErrorMessage } from '../lib/api.ts';
 
 interface ChatMessage {
@@ -28,24 +28,25 @@ function formatCoachMessage(text: string): string {
     .trim();
 }
 
+const WELCOME_MESSAGE: ChatMessage = {
+  id: 'welcome',
+  role: 'assistant',
+  content:
+    "I'm your GymSpottr Coach. Ask me anything about workout splits, lifting form, recovery, or Indian high-protein nutrition.",
+};
+
 interface MemberFitnessChatProps {
   prefillRequest?: { id: number; text: string } | null;
   onError: (message: string) => void;
 }
 
 export function MemberFitnessChat({ prefillRequest, onError }: MemberFitnessChatProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'welcome',
-      role: 'assistant',
-      content:
-        "I'm your GymSpottr Coach. Ask me anything about workout splits, lifting form, recovery, or Indian high-protein nutrition.",
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const chatInputRef = useRef<HTMLInputElement | null>(null);
+  const hasUserMessages = messages.some((m) => m.role === 'user');
 
   useEffect(() => {
     if (!prefillRequest) return;
@@ -54,7 +55,7 @@ export function MemberFitnessChat({ prefillRequest, onError }: MemberFitnessChat
   }, [prefillRequest]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [messages, sending]);
 
   const sendQuestion = async (text: string) => {
@@ -112,30 +113,45 @@ export function MemberFitnessChat({ prefillRequest, onError }: MemberFitnessChat
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-600/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-red-300">
-          <Sparkles className="h-3 w-3 text-red-400" />
-          <span>Training &amp; Nutrition</span>
-        </span>
+        <div className="flex items-center gap-2">
+          {hasUserMessages && (
+            <button
+              type="button"
+              disabled={sending}
+              onClick={() => setMessages([WELCOME_MESSAGE])}
+              className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:border-zinc-700 hover:text-zinc-200 disabled:opacity-40"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>Clear chat</span>
+            </button>
+          )}
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+            <span>AI Online</span>
+          </span>
+        </div>
       </div>
 
-      {/* Starter Recommendation Chips */}
-      <div className="flex flex-wrap gap-2 border-b border-zinc-800/80 bg-zinc-950/40 px-5 py-3.5 sm:px-6">
-        {COACH_STARTER_CHIPS.map((chip) => (
-          <button
-            key={chip}
-            type="button"
-            disabled={sending}
-            onClick={() => void sendQuestion(chip)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-[#09090b]/80 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-red-500/50 hover:bg-red-500/10 hover:text-white disabled:opacity-50"
-          >
-            <Sparkles className="h-3 w-3 text-red-500" />
-            <span>{chip}</span>
-          </button>
-        ))}
-      </div>
+      {/* Starter Recommendation Chips (collapsed once conversation begins) */}
+      {!hasUserMessages && (
+        <div className="flex flex-wrap gap-2 border-b border-zinc-800/80 bg-zinc-950/40 px-5 py-3.5 sm:px-6">
+          {COACH_STARTER_CHIPS.map((chip) => (
+            <button
+              key={chip}
+              type="button"
+              disabled={sending}
+              onClick={() => void sendQuestion(chip)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-[#09090b]/80 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-red-500/50 hover:bg-red-500/10 hover:text-white disabled:opacity-50"
+            >
+              <Sparkles className="h-3 w-3 text-red-500" />
+              <span>{chip}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Chat Conversation Stream */}
-      <div className="max-h-[430px] space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
+      <div className="max-h-[420px] space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
         {messages.map((msg) => (
           <div
             key={msg.id}
@@ -191,10 +207,19 @@ export function MemberFitnessChat({ prefillRequest, onError }: MemberFitnessChat
         <button
           type="submit"
           disabled={sending || !input.trim()}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/25 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/25 transition hover:from-red-600 hover:to-red-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <Send className="h-3.5 w-3.5" />
-          <span>Send</span>
+          {sending ? (
+            <>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <span>Sending...</span>
+            </>
+          ) : (
+            <>
+              <Send className="h-3.5 w-3.5" />
+              <span>Send</span>
+            </>
+          )}
         </button>
       </form>
     </div>

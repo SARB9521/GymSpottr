@@ -50,3 +50,29 @@ export function sanitizeUser<T extends { passwordHash: string }>(
   const { passwordHash: _passwordHash, ...safeUser } = user;
   return safeUser;
 }
+
+const SAFE_IMAGE_URL_REGEX =
+  /^(https?:\/\/[^\s]+|\/equipment\/[a-z0-9._-]+\.(jpg|jpeg|png|webp)|data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+)$/i;
+
+/** Validate an uploaded base64 image data URI or safe relative/https image path. */
+export function sanitizeImageUrl(raw: unknown): { value: string | null; valid: boolean } {
+  if (raw === undefined || raw === null) return { value: null, valid: true };
+  if (typeof raw !== 'string') return { value: null, valid: false };
+  const trimmed = raw.trim();
+  if (!trimmed) return { value: null, valid: true };
+  if (!SAFE_IMAGE_URL_REGEX.test(trimmed)) return { value: null, valid: false };
+  return { value: trimmed, valid: true };
+}
+
+/** Normalize an Indian 10-digit mobile number (with optional +91/91 prefix) to +91XXXXXXXXXX. */
+export function normalizeIndianPhone(rawPhone: string): string | null {
+  const digitsOnly = rawPhone.replace(/\D/g, '');
+  const tenDigits =
+    digitsOnly.startsWith('91') && digitsOnly.length === 12
+      ? digitsOnly.slice(2)
+      : digitsOnly;
+  if (!/^[6-9]\d{9}$/.test(tenDigits)) {
+    return null;
+  }
+  return `+91${tenDigits}`;
+}

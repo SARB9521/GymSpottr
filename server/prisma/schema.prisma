@@ -12,9 +12,11 @@ enum Role {
 }
 
 enum SubscriptionStatus {
+  PENDING
   ACTIVE
   FROZEN
   EXPIRED
+  REJECTED
 }
 
 enum PaymentMethod {
@@ -55,8 +57,12 @@ model Gym {
   morningClose String   @default("12:00")
   eveningOpen  String   @default("16:00")
   eveningClose String   @default("22:00")
-  closedDays   String[] @default(["SUN"])
-  createdAt    DateTime @default(now())
+  closedDays          String[] @default(["SUN"])
+  upiId               String?
+  upiPayeeName        String?
+  paymentInstructions String?
+  paymentQrUrl        String?
+  createdAt           DateTime @default(now())
 
   users         User[]
   plans         MembershipPlan[]
@@ -113,6 +119,7 @@ model Subscription {
   frozenAt       DateTime?
   amountPaid     Float
   paymentMethod  PaymentMethod      @default(UPI)
+  utrReference   String?
   receiptNumber  String             @unique
   createdAt      DateTime           @default(now())
 
@@ -121,7 +128,9 @@ model Subscription {
   plan MembershipPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
 
   @@index([gymId, status])
+  @@index([gymId, createdAt])
   @@index([userId, status])
+  @@index([userId, endDate])
 }
 
 model AttendanceLog {
@@ -137,6 +146,7 @@ model AttendanceLog {
 
   @@index([gymId, checkInTime])
   @@index([gymId, checkOutTime])
+  @@index([userId, gymId, checkInTime])
 }
 
 model Equipment {
@@ -180,6 +190,8 @@ model Complaint {
   upvotes    ComplaintUpvote[]
 
   @@index([gymId, status])
+  @@index([gymId, createdAt])
+  @@index([reportedById])
 }
 
 model ComplaintUpvote {
