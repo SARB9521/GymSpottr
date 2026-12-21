@@ -74,12 +74,12 @@ export function ScanRedirectPage() {
   const portalHome = user?.role === 'OWNER' ? '/owner' : '/member';
 
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#070709] px-4 py-10 text-zinc-100">
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#070709] px-3.5 py-8 pb-safe text-zinc-100 sm:px-4 sm:py-10">
       <div className="mb-8">
         <BrandLogo size="lg" />
       </div>
 
-      <div className="w-full max-w-md rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 text-center shadow-2xl sm:p-8">
+      <div className="w-full max-w-md rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 text-center shadow-2xl sm:p-8">
         {loading || status === 'scanning' ? (
           <div className="space-y-4">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-red-600/35 bg-red-600/10 text-red-500">
@@ -133,7 +133,7 @@ export function ScanRedirectPage() {
 
             <Link
               to={portalHome}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
             >
               <span>Enter Gym Portal</span>
               <ArrowRight className="h-4 w-4" />
@@ -152,7 +152,7 @@ export function ScanRedirectPage() {
             </div>
             <Link
               to={portalHome}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-800 bg-[#070709] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:border-red-600/40"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-zinc-800 bg-[#070709] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:border-red-600/40"
             >
               <span>Return to Dashboard</span>
               <ArrowRight className="h-4 w-4" />

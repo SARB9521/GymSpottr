@@ -121,7 +121,8 @@ export function CheckoutModal({
             type="button"
             disabled={submitting}
             onClick={onClose}
-            className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-800 hover:text-white disabled:opacity-40"
+            aria-label="Close checkout"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-800 hover:text-white disabled:opacity-40 sm:min-h-0 sm:min-w-0"
           >
             <X className="h-4 w-4" />
           </button>
@@ -195,7 +196,7 @@ export function CheckoutModal({
                     type="button"
                     disabled={submitting}
                     onClick={() => setPaymentMethod(pill.id)}
-                    className={`rounded-lg border py-2 text-xs font-bold uppercase tracking-wider transition ${
+                    className={`min-h-[44px] rounded-lg border py-2 text-xs font-bold uppercase tracking-wider transition sm:min-h-0 ${
                       selected
                         ? 'border-red-600/70 bg-red-600/15 text-white'
                         : 'border-zinc-800 bg-[#070709] text-zinc-400 hover:border-red-600/40 hover:text-white'
@@ -259,7 +260,7 @@ export function CheckoutModal({
                               <button
                                 type="button"
                                 onClick={() => void handleCopyUpi()}
-                                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[10px] font-semibold text-zinc-200 hover:border-red-600/40 hover:text-white"
+                                className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-semibold text-zinc-200 hover:border-red-600/40 hover:text-white"
                               >
                                 {copiedUpi ? (
                                   <>
@@ -280,7 +281,7 @@ export function CheckoutModal({
                         {upiPayUri && (
                           <a
                             href={upiPayUri}
-                            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-500/45 bg-emerald-600/20 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-200 transition hover:bg-emerald-600/30 hover:text-white"
+                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-500/45 bg-emerald-600/20 px-3 py-2 text-xs font-extrabold uppercase tracking-wider text-emerald-200 transition hover:bg-emerald-600/30 hover:text-white"
                           >
                             <Smartphone className="h-3.5 w-3.5" />
                             <span>Pay via UPI App</span>
@@ -324,19 +325,19 @@ export function CheckoutModal({
                   value={utrReference}
                   onChange={(e) => setUtrReference(e.target.value)}
                   placeholder="e.g., 435112890456 or desk receipt ref"
-                  className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-red-600"
+                  className="min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-base text-white placeholder-zinc-500 outline-none focus:border-red-600 sm:min-h-0 sm:text-xs"
                 />
               </div>
             </>
           )}
         </div>
 
-        <div className="mt-5 flex items-center gap-2.5">
+        <div className="mt-5 flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center">
           <button
             type="button"
             disabled={submitting}
             onClick={onClose}
-            className="rounded-lg border border-zinc-800 bg-[#070709] px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:bg-zinc-800 disabled:opacity-50"
+            className="min-h-[44px] rounded-lg border border-zinc-800 bg-[#070709] px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:bg-zinc-800 disabled:opacity-50"
           >
             Cancel
           </button>
@@ -350,7 +351,7 @@ export function CheckoutModal({
                 !isOwnerMode ? utrReference.trim() || undefined : undefined,
               )
             }
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <ShieldCheck className="h-4 w-4" />
             <span>

@@ -37,7 +37,7 @@ export function RecentCheckInsList({
 
   return (
     <section
-      className={`flex flex-col justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40 ${className}`}
+      className={`flex flex-col justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6 ${className}`}
     >
       <div>
         <div className="mb-4 flex items-center justify-between gap-2">
@@ -79,7 +79,7 @@ export function RecentCheckInsList({
               return (
                 <div
                   key={log.id}
-                  className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs sm:flex-nowrap ${
+                  className={`flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-3 text-xs sm:flex-nowrap sm:gap-3 sm:px-4 ${
                     idx % 2 === 0 ? 'bg-[#070709]/85' : 'bg-zinc-900/60'
                   }`}
                 >
@@ -92,7 +92,7 @@ export function RecentCheckInsList({
                       {checkOutFormatted ? (
                         <span className="tabular-nums text-zinc-400">Out: {checkOutFormatted}</span>
                       ) : (
-                        <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+                        <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
                           INSIDE
                         </span>
                       )}
@@ -101,7 +101,7 @@ export function RecentCheckInsList({
 
                   <div className="shrink-0 text-right">
                     <span
-                      className={`tabular-nums rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${
+                      className={`tabular-nums rounded-full px-2.5 py-1 text-[11px] font-bold uppercase ${
                         log.checkOutTime
                           ? 'bg-zinc-800 text-zinc-200'
                           : 'border border-red-500/40 bg-red-600/15 text-red-300'

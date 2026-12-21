@@ -135,7 +135,7 @@ export function PeakHoursChart({ data, loading = false }: PeakHoursChartProps) {
   const scheduleSummary = formatSchedulePreview(data.timings);
 
   return (
-    <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40">
+    <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
@@ -147,7 +147,7 @@ export function PeakHoursChart({ data, loading = false }: PeakHoursChartProps) {
                 Peak-Hour Traffic
               </h2>
               {data.isClosedToday && (
-                <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
                   Closed Today
                 </span>
               )}
@@ -201,7 +201,7 @@ export function PeakHoursChart({ data, loading = false }: PeakHoursChartProps) {
                 key={entry.hour}
                 className="group relative flex flex-1 flex-col items-center gap-1.5"
               >
-                <div className="pointer-events-none absolute -top-7 left-1/2 z-20 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-[10px] font-semibold text-white shadow-lg group-hover:block">
+                <div className="pointer-events-none absolute -top-7 left-1/2 z-20 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-[11px] font-semibold text-white shadow-lg group-hover:block">
                   {entry.isOpen ? (
                     <span className="tabular-nums">
                       {formatHourFull(entry.hour)} · {entry.avgCount} avg · {entry.status}
@@ -233,7 +233,7 @@ export function PeakHoursChart({ data, loading = false }: PeakHoursChartProps) {
                 </div>
 
                 <span
-                  className={`tabular-nums text-[10px] font-medium ${
+                  className={`tabular-nums text-[11px] font-medium ${
                     entry.isOpen ? 'text-zinc-400' : 'text-zinc-600'
                   }`}
                 >

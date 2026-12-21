@@ -85,10 +85,10 @@ export function LoginPage() {
   };
 
   return (
-    <div className="relative isolate flex min-h-[100dvh] w-full items-center justify-center overflow-hidden bg-[#050507] px-4 py-8 sm:py-12">
+    <div className="relative isolate flex min-h-[100dvh] w-full items-center justify-center overflow-hidden bg-[#050507] px-3.5 py-8 pb-safe sm:px-4 sm:py-12">
       <AuthBackdrop />
 
-      <div className="relative z-10 mx-auto w-full max-w-[460px] rounded-2xl border border-white/10 bg-zinc-950/85 p-5 shadow-[0_0_50px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-8">
+      <div className="relative z-10 mx-auto w-full max-w-[460px] rounded-2xl border border-white/10 bg-zinc-950/85 p-4 shadow-[0_0_50px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-8">
         <div className="mb-6 flex flex-col items-center text-center">
           <Link to="/" aria-label="GymSpottr home">
             <BrandLogo size="lg" />
@@ -131,7 +131,7 @@ export function LoginPage() {
                   setDemoReady(false);
                 }}
                 placeholder="you@gymspottr.in"
-                className="w-full rounded-lg border border-white/10 bg-[#070709]/90 py-2.5 pl-9 pr-3.5 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-red-600"
+                className="min-h-[44px] w-full rounded-lg border border-white/10 bg-[#070709]/90 py-2.5 pl-9 pr-3.5 text-base text-white placeholder-zinc-500 outline-none transition focus:border-red-600 sm:text-sm"
               />
             </div>
           </div>
@@ -149,13 +149,13 @@ export function LoginPage() {
                   setDemoReady(false);
                 }}
                 placeholder="••••••••"
-                className="w-full rounded-lg border border-white/10 bg-[#070709]/90 py-2.5 pl-9 pr-10 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-red-600"
+                className="min-h-[44px] w-full rounded-lg border border-white/10 bg-[#070709]/90 py-2.5 pl-9 pr-11 text-base text-white placeholder-zinc-500 outline-none transition focus:border-red-600 sm:text-sm"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-zinc-400 transition hover:text-red-400"
+                className="absolute right-1.5 top-1/2 flex min-h-[38px] min-w-[38px] -translate-y-1/2 items-center justify-center rounded-md p-1 text-zinc-400 transition hover:text-red-400"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -165,7 +165,7 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/25 transition hover:from-red-600 hover:to-red-400 disabled:opacity-60"
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/25 transition hover:from-red-600 hover:to-red-400 disabled:opacity-60"
           >
             <span>
               {submitting

@@ -3,7 +3,7 @@ import { ShieldCheck, Target, Users } from 'lucide-react';
 export function AboutPage() {
   return (
     <div className="bg-[#070709] text-zinc-100">
-      <div className="mx-auto max-w-7xl space-y-12 px-4 py-16 sm:px-6">
+      <div className="mx-auto max-w-7xl space-y-10 px-3.5 py-10 sm:space-y-12 sm:px-6 sm:py-16">
         <div className="max-w-2xl space-y-3">
           <p className="text-xs font-bold uppercase tracking-widest text-red-500">
             YOUR ONLY COMPETITION IS IN THE MIRROR.
@@ -18,7 +18,7 @@ export function AboutPage() {
         </div>
 
         <div className="grid gap-6 md:grid-cols-3">
-          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40">
+          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6">
             <div className="mb-3.5 flex h-9 w-9 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
               <Target className="h-4 w-4" />
             </div>
@@ -31,7 +31,7 @@ export function AboutPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40">
+          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6">
             <div className="mb-3.5 flex h-9 w-9 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
               <ShieldCheck className="h-4 w-4" />
             </div>
@@ -44,7 +44,7 @@ export function AboutPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40">
+          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6">
             <div className="mb-3.5 flex h-9 w-9 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
               <Users className="h-4 w-4" />
             </div>

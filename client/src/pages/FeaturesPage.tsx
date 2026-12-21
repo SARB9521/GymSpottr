@@ -12,7 +12,7 @@ import {
 export function FeaturesPage() {
   return (
     <div className="bg-[#070709] text-zinc-100">
-      <div className="mx-auto max-w-7xl space-y-12 px-4 py-16 sm:px-6">
+      <div className="mx-auto max-w-7xl space-y-10 px-3.5 py-10 sm:space-y-12 sm:px-6 sm:py-16">
         <div className="max-w-2xl space-y-3">
           <p className="text-xs font-bold uppercase tracking-widest text-red-500">
             DONT BREAK THE CHAIN. BUILD THE STREAK.
@@ -28,7 +28,7 @@ export function FeaturesPage() {
 
         {/* Visual Product Previews */}
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40">
+          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-red-400">
                 <Activity className="h-4 w-4" /> Member Portal
@@ -57,7 +57,7 @@ export function FeaturesPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40">
+          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-red-400">
                 <QrCode className="h-4 w-4" /> Owner Desk
@@ -72,7 +72,7 @@ export function FeaturesPage() {
               check-in immediately.
             </p>
 
-            <div className="mt-5 flex items-center gap-5 rounded-xl border border-zinc-800/80 bg-[#070709] p-4">
+            <div className="mt-5 flex flex-col items-start gap-4 rounded-xl border border-zinc-800/80 bg-[#070709] p-4 sm:flex-row sm:items-center sm:gap-5">
               <div className="rounded-lg bg-white p-2">
                 <QRCodeSVG value="https://gymspottr.app/scan?code=GYM-8K2M9Q" size={76} />
               </div>
@@ -89,7 +89,7 @@ export function FeaturesPage() {
 
         {/* Workspace Breakdown */}
         <div className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40">
+          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6">
             <div className="mb-4 flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-red-500" />
               <h3 className="text-sm font-bold uppercase tracking-wider text-white">
@@ -138,7 +138,7 @@ export function FeaturesPage() {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40">
+          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6">
             <div className="mb-4 flex items-center gap-2">
               <CreditCard className="h-4 w-4 text-red-500" />
               <h3 className="text-sm font-bold uppercase tracking-wider text-white">

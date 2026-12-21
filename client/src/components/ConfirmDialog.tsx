@@ -30,7 +30,7 @@ export function ConfirmDialog({
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="animate-toast-in w-full max-w-md rounded-2xl border border-zinc-800/90 bg-zinc-900/95 p-6 shadow-2xl">
+      <div className="animate-toast-in w-full max-w-md rounded-2xl border border-zinc-800/90 bg-zinc-900/95 p-4 shadow-2xl sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-600/45 bg-red-600/15 text-red-500">
@@ -59,12 +59,12 @@ export function ConfirmDialog({
 
         <p className="mt-3 text-sm leading-relaxed text-zinc-300">{description}</p>
 
-        <div className="mt-6 flex items-center justify-end gap-2.5">
+        <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-end">
           <button
             type="button"
             disabled={confirming}
             onClick={onCancel}
-            className="rounded-lg border border-zinc-700 bg-[#070709] px-4 py-2 text-xs font-bold uppercase tracking-wider text-zinc-200 transition hover:border-zinc-600 hover:bg-zinc-800 disabled:opacity-50"
+            className="min-h-[44px] rounded-lg border border-zinc-700 bg-[#070709] px-4 py-2 text-xs font-bold uppercase tracking-wider text-zinc-200 transition hover:border-zinc-600 hover:bg-zinc-800 disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -72,7 +72,7 @@ export function ConfirmDialog({
             type="button"
             disabled={confirming}
             onClick={() => void onConfirm()}
-            className="rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/25 transition hover:from-red-600 hover:to-red-400 disabled:opacity-60"
+            className="min-h-[44px] rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/25 transition hover:from-red-600 hover:to-red-400 disabled:opacity-60"
           >
             {confirming ? 'Deleting...' : confirmLabel}
           </button>

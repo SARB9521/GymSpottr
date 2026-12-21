@@ -35,14 +35,14 @@ export function MemberSettingsPage() {
       <div
         role="tablist"
         aria-label="Member settings sections"
-        className="inline-flex flex-wrap gap-1.5 rounded-xl border border-zinc-800 bg-zinc-950/90 p-1.5"
+        className="grid w-full grid-cols-2 gap-1.5 rounded-xl border border-zinc-800 bg-zinc-950/90 p-1.5 sm:inline-flex sm:w-auto"
       >
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === 'profile'}
           onClick={() => selectTab('profile')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs uppercase tracking-wider transition ${
+          className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs uppercase tracking-wider transition sm:min-h-0 ${
             activeTab === 'profile'
               ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 font-extrabold text-white shadow-md shadow-red-700/20'
               : 'font-semibold text-zinc-400 hover:text-white'
@@ -57,7 +57,7 @@ export function MemberSettingsPage() {
           role="tab"
           aria-selected={activeTab === 'security'}
           onClick={() => selectTab('security')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs uppercase tracking-wider transition ${
+          className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs uppercase tracking-wider transition sm:min-h-0 ${
             activeTab === 'security'
               ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 font-extrabold text-white shadow-md shadow-red-700/20'
               : 'font-semibold text-zinc-400 hover:text-white'

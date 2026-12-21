@@ -40,7 +40,7 @@ export function PublicLayout() {
   return (
     <div className="flex min-h-[100dvh] flex-col overflow-x-hidden text-zinc-100">
       <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-[#070709]/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6">
           <Link to="/" className="shrink-0">
             <BrandLogo size="sm" />
           </Link>
@@ -81,7 +81,7 @@ export function PublicLayout() {
                 </Link>
                 <Link
                   to="/login"
-                  className="inline-flex min-h-[40px] items-center rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 sm:hidden"
+                  className="inline-flex min-h-[44px] items-center rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 sm:hidden"
                 >
                   Open Portal
                 </Link>

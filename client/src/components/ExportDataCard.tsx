@@ -104,7 +104,7 @@ export function ExportDataCard({ onToast }: ExportDataCardProps) {
   };
 
   return (
-    <section className="no-print rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40">
+    <section className="no-print rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6">
       <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
@@ -145,7 +145,7 @@ export function ExportDataCard({ onToast }: ExportDataCardProps) {
             type="button"
             disabled={downloadingMembers}
             onClick={() => void handleDownloadMembers()}
-            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50"
+            className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5" />
             <span>{downloadingMembers ? 'Downloading...' : 'Download Members Sheet'}</span>
@@ -171,7 +171,7 @@ export function ExportDataCard({ onToast }: ExportDataCardProps) {
                     key={item.id}
                     type="button"
                     onClick={() => applyPreset(item.id)}
-                    className={`rounded-md border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider transition ${
+                    className={`min-h-[38px] rounded-md border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider transition sm:min-h-0 ${
                       preset === item.id
                         ? 'border-red-500/70 bg-red-600/20 text-red-200'
                         : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700 hover:text-white'
@@ -193,7 +193,7 @@ export function ExportDataCard({ onToast }: ExportDataCardProps) {
                     setPreset('CUSTOM');
                     setStartDate(e.target.value);
                   }}
-                  className="tabular-nums w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-white outline-none focus:border-red-600"
+                  className="tabular-nums min-h-[44px] w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-base text-white outline-none focus:border-red-600 sm:min-h-0 sm:text-xs"
                 />
               </div>
               <div>
@@ -205,7 +205,7 @@ export function ExportDataCard({ onToast }: ExportDataCardProps) {
                     setPreset('CUSTOM');
                     setEndDate(e.target.value);
                   }}
-                  className="tabular-nums w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-white outline-none focus:border-red-600"
+                  className="tabular-nums min-h-[44px] w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-base text-white outline-none focus:border-red-600 sm:min-h-0 sm:text-xs"
                 />
               </div>
             </div>
@@ -215,7 +215,7 @@ export function ExportDataCard({ onToast }: ExportDataCardProps) {
             type="button"
             disabled={downloadingCheckins}
             onClick={() => void handleDownloadCheckins()}
-            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-red-600/45 bg-red-600/15 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-red-200 transition hover:bg-red-600/25 hover:text-white disabled:opacity-50"
+            className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-red-600/45 bg-red-600/15 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-red-200 transition hover:bg-red-600/25 hover:text-white disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5" />
             <span>{downloadingCheckins ? 'Downloading...' : 'Download Check-In Sheet'}</span>

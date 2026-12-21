@@ -85,7 +85,7 @@ export function TrainingStreakCard({ streak, loading = false }: TrainingStreakCa
         <div className="flex items-center gap-2 rounded-xl border border-red-600/40 bg-red-600/10 px-3.5 py-2">
           <Trophy className="h-4 w-4 text-amber-400" />
           <div className="text-right">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
               Best Run
             </p>
             <p className="tabular-nums text-xs font-extrabold text-white">
@@ -109,7 +109,7 @@ export function TrainingStreakCard({ streak, loading = false }: TrainingStreakCa
                 </p>
               </div>
               <span
-                className={`rounded-full border px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider ${
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider ${
                   streak.checkedInToday
                     ? 'border-red-500/45 bg-red-600/20 text-red-300'
                     : streak.isSundayRestToday
@@ -220,7 +220,7 @@ export function TrainingStreakCard({ streak, loading = false }: TrainingStreakCa
             </span>
           </div>
 
-          <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase text-zinc-500">
+          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase text-zinc-500">
             <span>M</span>
             <span>T</span>
             <span>W</span>

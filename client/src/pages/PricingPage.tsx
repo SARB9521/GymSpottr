@@ -51,7 +51,7 @@ export function PricingPage() {
 
   return (
     <div className="bg-[#070709] text-zinc-100">
-      <div className="mx-auto max-w-7xl space-y-10 px-4 py-16 sm:px-6">
+      <div className="mx-auto max-w-7xl space-y-8 px-3.5 py-10 sm:space-y-10 sm:px-6 sm:py-16">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl space-y-3">
             <p className="text-xs font-bold uppercase tracking-widest text-red-500">
@@ -67,11 +67,11 @@ export function PricingPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             {isOwner ? (
               <Link
                 to="/owner/members"
-                className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 sm:w-auto"
               >
                 <span>Customize My Club Plans</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -79,7 +79,7 @@ export function PricingPage() {
             ) : isMember ? (
               <Link
                 to="/member/pass"
-                className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 sm:w-auto"
               >
                 <span>View My Club&apos;s Plans</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -88,14 +88,14 @@ export function PricingPage() {
               <>
                 <Link
                   to="/register?role=OWNER"
-                  className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 sm:w-auto"
                 >
                   <span>Create Owner Account</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <Link
                   to="/register?role=MEMBER"
-                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/90 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-zinc-200 transition hover:border-red-600/40 hover:text-white"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/90 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-zinc-200 transition hover:border-red-600/40 hover:text-white sm:w-auto"
                 >
                   <span>Join As Member</span>
                 </Link>
@@ -133,7 +133,7 @@ export function PricingPage() {
           {STARTER_PLANS.map((plan) => (
             <div
               key={plan.name}
-              className="flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40"
+              className="flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6"
             >
               <div>
                 <h2 className="font-display text-xl font-extrabold uppercase italic text-white">
@@ -168,7 +168,7 @@ export function PricingPage() {
                       ? '/member/pass'
                       : '/register'
                 }
-                className="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+                className="mt-6 inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
               >
                 {isOwner
                   ? 'Manage Plans In Dashboard'

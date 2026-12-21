@@ -189,7 +189,7 @@ export function OwnerSettingsPage() {
       <div
         role="tablist"
         aria-label="Owner settings sections"
-        className="flex flex-wrap gap-1.5 rounded-xl border border-zinc-800 bg-zinc-950/90 p-1.5"
+        className="flex gap-1.5 overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-950/90 p-1.5 sm:flex-wrap"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -201,7 +201,7 @@ export function OwnerSettingsPage() {
               role="tab"
               aria-selected={isActive}
               onClick={() => selectTab(tab.id)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs uppercase tracking-wider transition ${
+              className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs uppercase tracking-wider transition sm:min-h-0 ${
                 isActive
                   ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 font-extrabold text-white shadow-md shadow-red-700/20'
                   : 'font-semibold text-zinc-400 hover:text-white'
@@ -234,7 +234,7 @@ export function OwnerSettingsPage() {
       {/* 2. Gym Workspace Tab */}
       {activeTab === 'workspace' && (
         <div className="grid gap-6 lg:grid-cols-12">
-          <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md lg:col-span-7">
+          <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md sm:p-6 lg:col-span-7">
             <div className="mb-4 flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
                 <Building2 className="h-4 w-4" />
@@ -257,7 +257,7 @@ export function OwnerSettingsPage() {
                   required
                   value={gymName}
                   onChange={(e) => setGymName(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-sm text-white outline-none focus:border-red-600"
+                  className="min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-base text-white outline-none focus:border-red-600 sm:text-sm"
                 />
               </div>
 
@@ -268,7 +268,7 @@ export function OwnerSettingsPage() {
                   required
                   value={gymAddress}
                   onChange={(e) => setGymAddress(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-sm text-white outline-none focus:border-red-600"
+                  className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-base text-white outline-none focus:border-red-600 sm:text-sm"
                 />
               </div>
 
@@ -283,7 +283,7 @@ export function OwnerSettingsPage() {
                   required
                   value={maxCapacity}
                   onChange={(e) => setMaxCapacity(e.target.value)}
-                  className="tabular-nums w-full max-w-xs rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-sm text-white outline-none focus:border-red-600"
+                  className="tabular-nums min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-base text-white outline-none focus:border-red-600 sm:max-w-xs sm:text-sm"
                 />
                 <p className="mt-1 text-[11px] text-zinc-500">
                   Used to calculate Live Floor Occupancy percentages and Peak-Hour labels.
@@ -293,14 +293,14 @@ export function OwnerSettingsPage() {
               <button
                 type="submit"
                 disabled={savingWorkspace}
-                className="rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50"
+                className="min-h-[44px] w-full rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50 sm:w-auto"
               >
                 {savingWorkspace ? 'Saving...' : 'Save Workspace Details'}
               </button>
             </form>
           </section>
 
-          <section className="flex flex-col justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md lg:col-span-5">
+          <section className="flex flex-col justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md sm:p-6 lg:col-span-5">
             <div className="space-y-4">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
@@ -325,7 +325,7 @@ export function OwnerSettingsPage() {
                   <button
                     type="button"
                     onClick={() => void handleCopyText(gym?.masterQrCode ?? '', 'code')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-zinc-200 transition hover:border-red-600/50 hover:text-white"
+                    className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-zinc-200 transition hover:border-red-600/50 hover:text-white"
                   >
                     {copiedCode ? (
                       <>
@@ -377,7 +377,7 @@ export function OwnerSettingsPage() {
 
       {/* 3. Hours & Closed Days Tab */}
       {activeTab === 'hours' && (
-        <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md">
+        <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md sm:p-6">
           <div className="mb-5 flex items-center gap-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
               <Clock className="h-4 w-4" />
@@ -476,7 +476,7 @@ export function OwnerSettingsPage() {
                         type="button"
                         onClick={() => toggleClosedDay(day)}
                         aria-pressed={isClosed}
-                        className={`min-h-[38px] rounded-md border py-2 text-[10px] font-bold uppercase tracking-wider transition sm:text-[11px] ${
+                        className={`min-h-[44px] rounded-md border py-2 text-[11px] font-bold uppercase tracking-wider transition sm:min-h-[38px] ${
                           isClosed
                             ? 'border-red-500/70 bg-red-600/25 text-red-200'
                             : 'border-zinc-800 bg-[#070709] text-zinc-400 hover:border-zinc-700 hover:text-white'
@@ -492,7 +492,7 @@ export function OwnerSettingsPage() {
               <button
                 type="submit"
                 disabled={savingTimings}
-                className="rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50"
+                className="min-h-[44px] w-full rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50 sm:w-auto"
               >
                 {savingTimings ? 'Saving Timings...' : 'Save Gym Timings'}
               </button>

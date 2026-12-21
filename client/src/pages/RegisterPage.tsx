@@ -113,10 +113,10 @@ export function RegisterPage() {
   const isPhoneValidOrEmpty = phoneDigits.length === 0 || INDIAN_MOBILE_REGEX.test(phoneDigits);
 
   return (
-    <div className="relative isolate flex min-h-[100dvh] w-full items-center justify-center overflow-hidden bg-[#050507] px-4 py-8 sm:py-10">
+    <div className="relative isolate flex min-h-[100dvh] w-full items-center justify-center overflow-hidden bg-[#050507] px-3.5 py-8 pb-safe sm:px-4 sm:py-10">
       <AuthBackdrop />
 
-      <div className="relative z-10 mx-auto w-full max-w-[460px] rounded-2xl border border-white/10 bg-zinc-950/85 p-5 shadow-[0_0_50px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-8">
+      <div className="relative z-10 mx-auto w-full max-w-[460px] rounded-2xl border border-white/10 bg-zinc-950/85 p-4 shadow-[0_0_50px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-8">
         <div className="mb-6 flex flex-col items-center text-center">
           <Link to="/" aria-label="GymSpottr home">
             <BrandLogo size="lg" />
@@ -155,7 +155,7 @@ export function RegisterPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Rohan Verma"
-                className="w-full rounded-lg border border-white/10 bg-[#070709]/90 py-2 pl-9 pr-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-red-600"
+                className="min-h-[44px] w-full rounded-lg border border-white/10 bg-[#070709]/90 py-2 pl-9 pr-3 text-base text-white placeholder-zinc-500 outline-none transition focus:border-red-600 sm:text-sm"
               />
             </div>
           </div>
@@ -176,7 +176,7 @@ export function RegisterPage() {
                 value={phoneDigits}
                 onChange={(e) => handlePhoneChange(e.target.value)}
                 placeholder="9876543210"
-                className="tabular-nums w-full bg-transparent px-3 py-2 text-sm text-white placeholder-zinc-500 outline-none"
+                className="tabular-nums min-h-[44px] w-full bg-transparent px-3 py-2 text-base text-white placeholder-zinc-500 outline-none sm:text-sm"
               />
             </div>
             {!isPhoneValidOrEmpty && phoneDigits.length === 10 && (
@@ -197,7 +197,7 @@ export function RegisterPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="rohan@club.in"
-                  className="w-full rounded-lg border border-white/10 bg-[#070709]/90 py-2 pl-9 pr-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-red-600"
+                  className="min-h-[44px] w-full rounded-lg border border-white/10 bg-[#070709]/90 py-2 pl-9 pr-3 text-base text-white placeholder-zinc-500 outline-none transition focus:border-red-600 sm:text-sm"
                 />
               </div>
             </div>
@@ -213,13 +213,13 @@ export function RegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Min 6 chars"
-                  className="w-full rounded-lg border border-white/10 bg-[#070709]/90 py-2 pl-9 pr-9 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-red-600"
+                  className="min-h-[44px] w-full rounded-lg border border-white/10 bg-[#070709]/90 py-2 pl-9 pr-11 text-base text-white placeholder-zinc-500 outline-none transition focus:border-red-600 sm:text-sm"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-zinc-400 transition hover:text-red-400"
+                  className="absolute right-1.5 top-1/2 flex min-h-[38px] min-w-[38px] -translate-y-1/2 items-center justify-center rounded-md p-1 text-zinc-400 transition hover:text-red-400"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -240,7 +240,7 @@ export function RegisterPage() {
                       value={gymName}
                       onChange={(e) => setGymName(e.target.value)}
                       placeholder="IronPulse Fitness"
-                      className="w-full rounded-lg border border-white/10 bg-zinc-900/90 py-2 pl-9 pr-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-red-600"
+                      className="min-h-[44px] w-full rounded-lg border border-white/10 bg-zinc-900/90 py-2 pl-9 pr-3 text-base text-white placeholder-zinc-500 outline-none transition focus:border-red-600 sm:text-sm"
                     />
                   </div>
                 </div>
@@ -254,7 +254,7 @@ export function RegisterPage() {
                       required
                       value={maxCapacity}
                       onChange={(e) => setMaxCapacity(e.target.value)}
-                      className="tabular-nums w-full rounded-lg border border-white/10 bg-zinc-900/90 py-2 pl-8 pr-2.5 text-sm text-white outline-none transition focus:border-red-600"
+                      className="tabular-nums min-h-[44px] w-full rounded-lg border border-white/10 bg-zinc-900/90 py-2 pl-8 pr-2.5 text-base text-white outline-none transition focus:border-red-600 sm:text-sm"
                     />
                   </div>
                 </div>
@@ -269,7 +269,7 @@ export function RegisterPage() {
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="Sector 17, Chandigarh"
-                    className="w-full rounded-lg border border-white/10 bg-zinc-900/90 py-2 pl-9 pr-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-red-600"
+                    className="min-h-[44px] w-full rounded-lg border border-white/10 bg-zinc-900/90 py-2 pl-9 pr-3 text-base text-white placeholder-zinc-500 outline-none transition focus:border-red-600 sm:text-sm"
                   />
                 </div>
               </div>
@@ -287,7 +287,7 @@ export function RegisterPage() {
                   value={masterQrCode}
                   onChange={(e) => setMasterQrCode(e.target.value.toUpperCase())}
                   placeholder="GYM-XXXXXX"
-                  className="w-full rounded-lg border border-white/10 bg-[#070709]/90 py-2 pl-9 pr-3 font-mono text-sm uppercase text-white placeholder-zinc-500 outline-none transition focus:border-red-600"
+                  className="min-h-[44px] w-full rounded-lg border border-white/10 bg-[#070709]/90 py-2 pl-9 pr-3 font-mono text-base uppercase text-white placeholder-zinc-500 outline-none transition focus:border-red-600 sm:text-sm"
                 />
               </div>
             </div>
@@ -296,7 +296,7 @@ export function RegisterPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/25 transition hover:from-red-600 hover:to-red-400 disabled:opacity-60"
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/25 transition hover:from-red-600 hover:to-red-400 disabled:opacity-60"
           >
             <span>
               {submitting

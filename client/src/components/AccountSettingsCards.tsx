@@ -66,7 +66,7 @@ export function ProfileDetailsCard({
   };
 
   return (
-    <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md">
+    <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md sm:p-6">
       <div className="mb-4 flex items-center gap-2.5">
         <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
           <UserIcon className="h-4 w-4" />
@@ -87,7 +87,7 @@ export function ProfileDetailsCard({
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-sm text-white outline-none focus:border-red-600"
+            className="min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-base text-white outline-none focus:border-red-600 sm:text-sm"
           />
         </div>
 
@@ -105,7 +105,7 @@ export function ProfileDetailsCard({
               value={phoneDigits}
               onChange={(e) => setPhoneDigits(e.target.value.replace(/\D/g, '').slice(0, 10))}
               placeholder="9876543210"
-              className="tabular-nums w-full bg-transparent px-3.5 py-2 text-sm text-white placeholder-zinc-500 outline-none"
+              className="tabular-nums min-h-[44px] w-full bg-transparent px-3.5 py-2 text-base text-white placeholder-zinc-500 outline-none sm:text-sm"
             />
           </div>
         </div>
@@ -116,7 +116,7 @@ export function ProfileDetailsCard({
             type="email"
             disabled
             value={user?.email ?? ''}
-            className="w-full cursor-not-allowed rounded-lg border border-zinc-800/70 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-400"
+            className="min-h-[44px] w-full cursor-not-allowed rounded-lg border border-zinc-800/70 bg-zinc-950 px-3.5 py-2 text-base text-zinc-400 sm:text-sm"
           />
         </div>
 
@@ -138,7 +138,7 @@ export function ProfileDetailsCard({
         <button
           type="submit"
           disabled={saving}
-          className="rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50"
+          className="min-h-[44px] w-full rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50 sm:w-auto"
         >
           {saving ? 'Saving...' : 'Save Profile'}
         </button>
@@ -188,7 +188,7 @@ export function ChangePasswordCard({ onToast }: ChangePasswordCardProps) {
   };
 
   return (
-    <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md">
+    <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md sm:p-6">
       <div className="mb-4 flex items-center gap-2.5">
         <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
           <Lock className="h-4 w-4" />
@@ -210,13 +210,13 @@ export function ChangePasswordCard({ onToast }: ChangePasswordCardProps) {
               required
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full rounded-lg border border-zinc-800 bg-[#070709] py-2 pl-3.5 pr-10 text-sm text-white outline-none focus:border-red-600"
+              className="min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] py-2 pl-3.5 pr-11 text-base text-white outline-none focus:border-red-600 sm:text-sm"
             />
             <button
               type="button"
               onClick={() => setShowCurrentPw((v) => !v)}
               aria-label={showCurrentPw ? 'Hide current password' : 'Show current password'}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+              className="absolute right-1.5 top-1/2 flex min-h-[38px] min-w-[38px] -translate-y-1/2 items-center justify-center text-zinc-400 hover:text-white"
             >
               {showCurrentPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -233,13 +233,13 @@ export function ChangePasswordCard({ onToast }: ChangePasswordCardProps) {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Minimum 6 characters"
-              className="w-full rounded-lg border border-zinc-800 bg-[#070709] py-2 pl-3.5 pr-10 text-sm text-white placeholder-zinc-500 outline-none focus:border-red-600"
+              className="min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] py-2 pl-3.5 pr-11 text-base text-white placeholder-zinc-500 outline-none focus:border-red-600 sm:text-sm"
             />
             <button
               type="button"
               onClick={() => setShowNewPw((v) => !v)}
               aria-label={showNewPw ? 'Hide new password' : 'Show new password'}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+              className="absolute right-1.5 top-1/2 flex min-h-[38px] min-w-[38px] -translate-y-1/2 items-center justify-center text-zinc-400 hover:text-white"
             >
               {showNewPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -256,14 +256,14 @@ export function ChangePasswordCard({ onToast }: ChangePasswordCardProps) {
             minLength={6}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-sm text-white outline-none focus:border-red-600"
+            className="min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-base text-white outline-none focus:border-red-600 sm:text-sm"
           />
         </div>
 
         <button
           type="submit"
           disabled={saving}
-          className="rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50"
+          className="min-h-[44px] w-full rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50 sm:w-auto"
         >
           {saving ? 'Updating...' : 'Update Password'}
         </button>

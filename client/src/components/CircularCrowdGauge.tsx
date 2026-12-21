@@ -154,7 +154,7 @@ export function CircularCrowdGauge({
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-2 text-center">
           <div className="flex items-center gap-1.5">
             <span className="h-2 w-2 animate-pulse rounded-full bg-red-500 shadow-sm shadow-red-500/80" />
-            <span className="text-[10px] font-bold uppercase tracking-widest text-red-400">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-red-400">
               LIVE
             </span>
           </div>
@@ -176,7 +176,7 @@ export function CircularCrowdGauge({
             </span>
           </div>
 
-          <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
+          <span className="mt-0.5 text-[11px] font-semibold uppercase tracking-widest text-zinc-400">
             active
           </span>
         </div>

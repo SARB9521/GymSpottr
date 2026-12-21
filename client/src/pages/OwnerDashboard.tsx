@@ -388,7 +388,7 @@ export function OwnerLayout() {
   };
 
   return (
-    <div className="relative flex min-h-[100dvh] flex-col overflow-x-hidden pb-16 text-zinc-100 md:pb-0">
+    <div className="relative flex min-h-[100dvh] flex-col overflow-x-hidden pb-[calc(5.5rem+env(safe-area-inset-bottom))] text-zinc-100 md:pb-0">
       <img
         src="/gym-hero.jpg"
         alt=""
@@ -400,7 +400,7 @@ export function OwnerLayout() {
       <Navbar />
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
 
-      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-3.5 py-4 sm:px-6 sm:py-6">
         {syncError && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/40 bg-red-600/15 px-4 py-3 text-xs text-red-200">
             <span>{syncError}</span>
@@ -487,8 +487,8 @@ export function OwnerLayout() {
                   };
 
         return (
-          <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-            <div className="animate-toast-in w-full max-w-lg rounded-2xl border border-zinc-800/80 bg-zinc-900/95 p-6 shadow-2xl">
+          <div className="no-print fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm">
+            <div className="animate-toast-in my-auto max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-zinc-800/80 bg-zinc-900/95 p-4 shadow-2xl sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
@@ -500,7 +500,7 @@ export function OwnerLayout() {
                         Smart Renewal Message
                       </h3>
                       <span
-                        className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${toneBadge.cls}`}
+                        className={`rounded-full border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${toneBadge.cls}`}
                       >
                         {toneBadge.label}
                       </span>
@@ -575,7 +575,7 @@ export function OwnerLayout() {
                       href={whatsappHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-emerald-500/45 bg-emerald-600/20 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-emerald-200 transition hover:bg-emerald-600/30 hover:text-white"
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-emerald-500/45 bg-emerald-600/20 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-emerald-200 transition hover:bg-emerald-600/30 hover:text-white"
                     >
                       <Send className="h-3.5 w-3.5" />
                       <span>Send via WhatsApp</span>
@@ -584,7 +584,7 @@ export function OwnerLayout() {
                     <button
                       type="button"
                       disabled
-                      className="inline-flex flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-zinc-500 opacity-60"
+                      className="inline-flex min-h-[44px] flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-zinc-500 opacity-60"
                     >
                       <Send className="h-3.5 w-3.5" />
                       <span>Send via WhatsApp</span>
@@ -594,7 +594,7 @@ export function OwnerLayout() {
                   {smsHref && reminderModal.message.trim() && !reminderModal.loading ? (
                     <a
                       href={smsHref}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-600/15 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-sky-200 transition hover:bg-sky-600/25 hover:text-white"
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-600/15 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-sky-200 transition hover:bg-sky-600/25 hover:text-white"
                     >
                       <Smartphone className="h-3.5 w-3.5" />
                       <span>Send via SMS</span>
@@ -603,7 +603,7 @@ export function OwnerLayout() {
                     <button
                       type="button"
                       disabled
-                      className="inline-flex flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-zinc-500 opacity-60"
+                      className="inline-flex min-h-[44px] flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-zinc-500 opacity-60"
                     >
                       <Smartphone className="h-3.5 w-3.5" />
                       <span>Send via SMS</span>
@@ -618,11 +618,11 @@ export function OwnerLayout() {
                   </p>
                 )}
 
-                <div className="flex items-center justify-end gap-2">
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
                   <button
                     type="button"
                     onClick={() => setReminderModal(null)}
-                    className="rounded-lg border border-zinc-800 bg-[#070709] px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-800"
+                    className="min-h-[44px] rounded-lg border border-zinc-800 bg-[#070709] px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-800"
                   >
                     Close
                   </button>
@@ -630,7 +630,7 @@ export function OwnerLayout() {
                     type="button"
                     disabled={reminderModal.loading || !reminderModal.message}
                     onClick={() => void handleCopyReminder()}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50"
                   >
                     {reminderModal.copied ? (
                       <>
@@ -691,7 +691,7 @@ export function OwnerOverviewPage() {
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-45"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-black/50 to-[#09090b]/90" />
-        <div className="relative flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-end">
+        <div className="relative flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-end sm:p-6">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-widest text-red-500">
               YOUR ONLY COMPETITION IS IN THE MIRROR.
@@ -700,17 +700,17 @@ export function OwnerOverviewPage() {
               Owner Command Center
             </h1>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
             <Link
               to="/owner/members"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700/80 bg-[#070709]/90 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-zinc-100 transition hover:border-red-600/40 hover:text-white"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-zinc-700/80 bg-[#070709]/90 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-zinc-100 transition hover:border-red-600/40 hover:text-white"
             >
               <span>Members &amp; Billing</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link
               to="/owner/facility"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700/80 bg-[#070709]/90 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-zinc-100 transition hover:border-red-600/40 hover:text-white"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-zinc-700/80 bg-[#070709]/90 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-zinc-100 transition hover:border-red-600/40 hover:text-white"
             >
               <span>Facility &amp; Triage</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -722,8 +722,8 @@ export function OwnerOverviewPage() {
       {/* Circular Live Gauge + KPI Strip + Deep-Link Printable Master QR Standee */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Live Circular Floor Attendance Gauge */}
-        <div className="no-print flex flex-col items-center justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40 lg:col-span-4">
-          <div className="flex w-full items-center justify-between">
+        <div className="no-print flex flex-col items-center justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6 lg:col-span-4">
+          <div className="flex w-full items-center justify-between gap-2">
             <div>
               <span className="block text-xs font-bold uppercase tracking-wider text-zinc-300">
                 Live Floor Occupancy
@@ -732,7 +732,7 @@ export function OwnerOverviewPage() {
             </div>
             {crowdBadge && (
               <span
-                className={`rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${crowdBadge.classes}`}
+                className={`rounded-full border px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider ${crowdBadge.classes}`}
               >
                 {crowdBadge.label}
               </span>
@@ -838,7 +838,7 @@ export function OwnerOverviewPage() {
         </div>
 
         {/* Printable Deep-Link Master QR Standee */}
-        <div className="print-standee flex flex-col items-center justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 text-center shadow-md transition hover:border-red-600/40 lg:col-span-4">
+        <div className="print-standee flex flex-col items-center justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 text-center shadow-md transition hover:border-red-600/40 sm:p-6 lg:col-span-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-red-500">
               Master Entrance QR
@@ -862,7 +862,7 @@ export function OwnerOverviewPage() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="no-print inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+              className="no-print inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
             >
               <Printer className="h-3.5 w-3.5" />
               <span>Print Standee</span>
@@ -1202,26 +1202,26 @@ export function OwnerMembersPage() {
       </div>
 
       {/* Segmented Members / Plans Tab Bar + Assign / Renew Toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <div
           role="tablist"
           aria-label="Members and plans views"
-          className="inline-flex rounded-xl border border-zinc-800 bg-zinc-950/90 p-1"
+          className="grid grid-cols-2 rounded-xl border border-zinc-800 bg-zinc-950/90 p-1 sm:inline-flex"
         >
           <button
             type="button"
             role="tab"
             aria-selected={membersTab === 'members'}
             onClick={() => setMembersTab('members')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs uppercase tracking-wider transition ${
+            className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] uppercase tracking-wider transition sm:min-h-0 sm:px-4 sm:text-xs ${
               membersTab === 'members'
                 ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 font-extrabold text-white shadow-md shadow-red-700/20'
                 : 'font-semibold text-zinc-400 hover:text-white'
             }`}
           >
-            <span>Members &amp; Billing ({memberLedgerRows.length})</span>
+            <span className="truncate">Members ({memberLedgerRows.length})</span>
             {pendingSubscriptions.length > 0 && (
-              <span className="tabular-nums rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-black leading-none text-zinc-950">
+              <span className="tabular-nums shrink-0 rounded-full bg-amber-400 px-1.5 py-0.5 text-[11px] font-black leading-none text-zinc-950">
                 {pendingSubscriptions.length}
               </span>
             )}
@@ -1231,13 +1231,13 @@ export function OwnerMembersPage() {
             role="tab"
             aria-selected={membersTab === 'plans'}
             onClick={() => setMembersTab('plans')}
-            className={`rounded-lg px-4 py-2 text-xs uppercase tracking-wider transition ${
+            className={`inline-flex min-h-[44px] items-center justify-center rounded-lg px-2.5 py-2 text-[11px] uppercase tracking-wider transition sm:min-h-0 sm:px-4 sm:text-xs ${
               membersTab === 'plans'
                 ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 font-extrabold text-white shadow-md shadow-red-700/20'
                 : 'font-semibold text-zinc-400 hover:text-white'
             }`}
           >
-            Membership Plans ({plans.length})
+            <span className="truncate">Plans ({plans.length})</span>
           </button>
         </div>
 
@@ -1247,7 +1247,7 @@ export function OwnerMembersPage() {
             setMembersTab('members');
             setShowAssignForm((open) => !open);
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 sm:w-auto"
         >
           {showAssignForm ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
           <span>{showAssignForm ? 'Close Form' : 'Assign / Renew Plan'}</span>
@@ -1256,8 +1256,8 @@ export function OwnerMembersPage() {
 
       {/* Gym Membership Plans Manager */}
       {membersTab === 'plans' && (
-        <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md sm:p-6">
+          <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <div>
               <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide text-white">
                 Gym Membership Plans
@@ -1269,7 +1269,7 @@ export function OwnerMembersPage() {
             <button
               type="button"
               onClick={() => setShowNewPlanForm((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 sm:w-auto"
             >
               {showNewPlanForm ? (
                 <X className="h-3.5 w-3.5" />
@@ -1348,18 +1348,18 @@ export function OwnerMembersPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={() => setShowNewPlanForm(false)}
-                className="rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800"
+                className="min-h-[44px] rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={savingNewPlan}
-                className="rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-md shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50"
+                className="min-h-[44px] rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-md shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50"
               >
                 {savingNewPlan ? 'Saving...' : 'Create Plan'}
               </button>
@@ -1414,21 +1414,21 @@ export function OwnerMembersPage() {
                       />
                       <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
                         <div>
-                          <span className="text-[10px] text-zinc-500">₹ Price</span>
+                          <span className="text-[11px] text-zinc-400">₹ Price</span>
                           <input
                             type="number"
                             min={0}
                             value={editPlanPrice}
                             onChange={(e) => setEditPlanPrice(e.target.value)}
-                            className="tabular-nums mt-0.5 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-2 py-1 text-white outline-none"
+                            className="tabular-nums mt-0.5 min-h-[40px] w-full rounded-lg border border-zinc-700 bg-zinc-900 px-2 py-1 text-base text-white outline-none sm:min-h-0 sm:text-xs"
                           />
                         </div>
                         <div>
-                          <span className="text-[10px] text-zinc-500">Cycle</span>
+                          <span className="text-[11px] text-zinc-400">Cycle</span>
                           <select
                             value={editPlanCycle}
                             onChange={(e) => setEditPlanCycle(e.target.value as BillingCycle)}
-                            className="mt-0.5 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-1.5 py-1 text-white outline-none"
+                            className="mt-0.5 min-h-[40px] w-full rounded-lg border border-zinc-700 bg-zinc-900 px-1.5 py-1 text-base text-white outline-none sm:min-h-0 sm:text-xs"
                           >
                             <option value="MONTHLY">Monthly (1 Month)</option>
                             <option value="QUARTERLY">Quarterly (3 Months)</option>
@@ -1436,13 +1436,13 @@ export function OwnerMembersPage() {
                           </select>
                         </div>
                         <div>
-                          <span className="text-[10px] text-zinc-500">Freeze</span>
+                          <span className="text-[11px] text-zinc-400">Freeze</span>
                           <input
                             type="number"
                             min={0}
                             value={editPlanFreeze}
                             onChange={(e) => setEditPlanFreeze(e.target.value)}
-                            className="tabular-nums mt-0.5 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-2 py-1 text-white outline-none"
+                            className="tabular-nums mt-0.5 min-h-[40px] w-full rounded-lg border border-zinc-700 bg-zinc-900 px-2 py-1 text-base text-white outline-none sm:min-h-0 sm:text-xs"
                           />
                         </div>
                       </div>
@@ -1470,11 +1470,11 @@ export function OwnerMembersPage() {
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="text-sm font-semibold text-white">{plan.name}</h3>
-                            <span className="rounded-md border border-red-600/40 bg-red-600/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-300">
+                            <span className="rounded-md border border-red-600/40 bg-red-600/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-red-300">
                               {cycleLabel}
                             </span>
                             <span
-                              className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
+                              className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
                                 plan.isActive
                                   ? 'border-amber-500/35 bg-amber-500/10 text-amber-400'
                                   : 'border-zinc-700 bg-zinc-800 text-zinc-400'
@@ -1553,7 +1553,7 @@ export function OwnerMembersPage() {
         <div className="space-y-6">
           {/* Pending Member Payment Verifications */}
           {pendingSubscriptions.length > 0 && (
-            <section className="rounded-2xl border border-amber-500/35 bg-zinc-900/95 p-6 shadow-md">
+            <section className="rounded-2xl border border-amber-500/35 bg-zinc-900/95 p-4 shadow-md sm:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-widest text-amber-400">
@@ -1579,11 +1579,11 @@ export function OwnerMembersPage() {
                         <p className="text-sm font-semibold text-white">
                           {sub.user?.fullName ?? 'Member'}
                         </p>
-                        <span className="rounded-full border border-amber-500/45 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                        <span className="rounded-full border border-amber-500/45 bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
                           {sub.paymentMethod ?? 'UPI'} · {formatInr(sub.amountPaid)}
                         </span>
                         {sub.utrReference && (
-                          <span className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono text-[10px] text-zinc-200">
+                          <span className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-200">
                             UTR: {sub.utrReference}
                           </span>
                         )}
@@ -1594,12 +1594,12 @@ export function OwnerMembersPage() {
                       </p>
                     </div>
 
-                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:flex-wrap sm:items-center">
                       <button
                         type="button"
                         disabled={busyId === sub.id}
                         onClick={() => void handleRejectPendingPayment(sub)}
-                        className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-bold uppercase tracking-wider text-zinc-300 transition hover:border-red-500/50 hover:text-red-300 disabled:opacity-50"
+                        className="min-h-[44px] rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-bold uppercase tracking-wider text-zinc-300 transition hover:border-red-500/50 hover:text-red-300 disabled:opacity-50"
                       >
                         Reject
                       </button>
@@ -1607,7 +1607,7 @@ export function OwnerMembersPage() {
                         type="button"
                         disabled={busyId === sub.id}
                         onClick={() => void handleApprovePendingPayment(sub)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-green-500 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-md shadow-emerald-700/20 transition hover:from-emerald-500 hover:to-green-400 disabled:opacity-50"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-green-500 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-md shadow-emerald-700/20 transition hover:from-emerald-500 hover:to-green-400 disabled:opacity-50"
                       >
                         <Check className="h-3.5 w-3.5" />
                         <span>Approve / Mark as Paid</span>
@@ -1620,7 +1620,7 @@ export function OwnerMembersPage() {
           )}
           {/* Collapsible Assign or Renew Plan */}
           {showAssignForm && (
-            <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md">
+            <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide text-white">
@@ -1661,7 +1661,7 @@ export function OwnerMembersPage() {
                       required
                       value={selectedUserId}
                       onChange={(e) => setSelectedUserId(e.target.value)}
-                      className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-sm text-white outline-none focus:border-red-600"
+                      className="min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-base text-white outline-none focus:border-red-600 sm:text-sm"
                     >
                       {members.map((m) => (
                         <option key={m.id} value={m.id}>
@@ -1679,7 +1679,7 @@ export function OwnerMembersPage() {
                       required
                       value={selectedPlanId}
                       onChange={(e) => setSelectedPlanId(e.target.value)}
-                      className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-sm text-white outline-none focus:border-red-600"
+                      className="min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-base text-white outline-none focus:border-red-600 sm:text-sm"
                     >
                       {activePlans.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -1692,7 +1692,7 @@ export function OwnerMembersPage() {
 
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 sm:w-auto"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Proceed to Checkout</span>
@@ -1704,7 +1704,7 @@ export function OwnerMembersPage() {
 
           {/* Per-Member Subscription Ledger */}
           <section className="overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/90 shadow-md">
-            <div className="flex flex-col justify-between gap-3 border-b border-zinc-800 px-6 py-4 xl:flex-row xl:items-center">
+            <div className="flex flex-col justify-between gap-3 border-b border-zinc-800 px-4 py-4 sm:px-6 xl:flex-row xl:items-center">
               <div>
                 <h3 className="text-sm font-bold uppercase tracking-wider text-white">
                   Member Billing Summary
@@ -1714,14 +1714,14 @@ export function OwnerMembersPage() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                <div className="inline-flex rounded-lg border border-zinc-800 bg-[#070709] p-1 text-[11px]">
+              <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+                <div className="grid grid-cols-4 rounded-lg border border-zinc-800 bg-[#070709] p-1 text-[11px] sm:inline-flex">
                   {(['ALL', 'ACTIVE', 'FROZEN', 'EXPIRED'] as const).map((status) => (
                     <button
                       key={status}
                       type="button"
                       onClick={() => setStatusFilter(status)}
-                      className={`rounded-md px-2.5 py-1 font-bold uppercase tracking-wider transition ${
+                      className={`min-h-[38px] rounded-md px-2 py-1 font-bold uppercase tracking-wider transition sm:min-h-0 sm:px-2.5 ${
                         statusFilter === status
                           ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 text-white'
                           : 'text-zinc-400 hover:text-white'
@@ -1739,7 +1739,7 @@ export function OwnerMembersPage() {
                     value={memberSearch}
                     onChange={(e) => setMemberSearch(e.target.value)}
                     placeholder="Search member, email, plan..."
-                    className="w-full rounded-lg border border-zinc-800 bg-[#070709] py-1.5 pl-8 pr-3 text-xs text-white placeholder-zinc-500 outline-none focus:border-red-600"
+                    className="min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] py-1.5 pl-8 pr-3 text-base text-white placeholder-zinc-500 outline-none focus:border-red-600 sm:min-h-0 sm:text-xs"
                   />
                 </div>
 
@@ -1747,7 +1747,7 @@ export function OwnerMembersPage() {
                   type="button"
                   disabled={downloadingMembersCsv}
                   onClick={() => void handleDownloadMembersSheet()}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-red-600/45 bg-red-600/15 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-red-200 transition hover:bg-red-600/25 hover:text-white disabled:opacity-50"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-red-600/45 bg-red-600/15 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-red-200 transition hover:bg-red-600/25 hover:text-white disabled:opacity-50 sm:min-h-0 sm:w-auto"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>{downloadingMembersCsv ? 'Downloading...' : 'Download Members Sheet'}</span>
@@ -1765,7 +1765,115 @@ export function OwnerMembersPage() {
           </p>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            {/* Mobile Member Cards (< md) */}
+            <div className="divide-y divide-zinc-800/80 md:hidden">
+              {paginatedRows.map((row) => {
+                const sub = row.latestSub;
+                return (
+                  <div key={row.userId} className="space-y-3 p-4 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-white">{row.fullName}</p>
+                        <p className="truncate text-xs text-zinc-400">{row.email}</p>
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${getSubscriptionBadge(sub.status)}`}
+                      >
+                        {sub.status}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-zinc-800/80 bg-[#070709]/80 p-3">
+                      <div>
+                        <p className="text-[11px] text-zinc-500">Plan</p>
+                        <p className="mt-0.5 font-medium text-zinc-200">
+                          {sub.plan?.name ?? 'Plan'}
+                          {row.planCount > 1 ? ` (${row.planCount}x)` : ''}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[11px] text-zinc-500">Total Paid</p>
+                        <p className="tabular-nums mt-0.5 font-bold text-amber-400">
+                          {formatInr(row.totalPaid)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[11px] text-zinc-500">Expiry</p>
+                        <p className="tabular-nums mt-0.5 text-zinc-300">
+                          {new Date(sub.endDate).toLocaleDateString('en-IN')}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[11px] text-zinc-500">Freeze Bank</p>
+                        <p className="tabular-nums mt-0.5 text-zinc-300">
+                          {sub.freezeDaysUsed} / {sub.plan?.maxFreezeDays ?? 5}d
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="font-mono text-[11px] text-zinc-500">
+                      {sub.receiptNumber} · {sub.paymentMethod ?? 'UPI'}
+                    </p>
+
+                    <div className="flex flex-col gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void handleGenerateSmartReminder(sub)}
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-[#070709] px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:border-red-600/40 hover:text-red-300"
+                      >
+                        <Sparkles className="h-3.5 w-3.5 text-red-500" />
+                        <span>Smart Renewal Message</span>
+                      </button>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        {sub.status !== 'EXPIRED' ? (
+                          <button
+                            type="button"
+                            disabled={busyId === sub.id}
+                            onClick={() => void handleToggleFreeze(sub)}
+                            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-red-600/40 disabled:opacity-50"
+                          >
+                            {sub.status === 'ACTIVE' ? (
+                              <>
+                                <PauseCircle className="h-3.5 w-3.5" />
+                                <span>Freeze</span>
+                              </>
+                            ) : (
+                              <>
+                                <PlayCircle className="h-3.5 w-3.5" />
+                                <span>Unfreeze</span>
+                              </>
+                            )}
+                          </button>
+                        ) : (
+                          <div />
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            downloadReceiptPdf({
+                              subscription: sub,
+                              memberName: row.fullName,
+                              memberEmail: row.email,
+                              gym,
+                            })
+                          }
+                          className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-xs font-medium text-amber-400 transition hover:border-red-600/40 ${
+                            sub.status === 'EXPIRED' ? 'col-span-2' : ''
+                          }`}
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          <span>PDF Receipt</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-zinc-800 bg-[#070709] text-[11px] uppercase tracking-wider text-zinc-400">
                   <tr>
@@ -1791,7 +1899,7 @@ export function OwnerMembersPage() {
                           <div className="flex items-center gap-2">
                             <span className="text-zinc-200">{sub.plan?.name ?? 'Plan'}</span>
                             {row.planCount > 1 && (
-                              <span className="tabular-nums rounded border border-zinc-800 bg-[#070709] px-1.5 py-0.5 text-[10px] text-zinc-300">
+                              <span className="tabular-nums rounded border border-zinc-800 bg-[#070709] px-1.5 py-0.5 text-[11px] text-zinc-300">
                                 {row.planCount}x
                               </span>
                             )}
@@ -1811,7 +1919,7 @@ export function OwnerMembersPage() {
                         </td>
                         <td className="px-6 py-4">
                           <span
-                            className={`rounded-full border px-2.5 py-0.5 text-[10px] font-medium ${getSubscriptionBadge(sub.status)}`}
+                            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${getSubscriptionBadge(sub.status)}`}
                           >
                             {sub.status}
                           </span>
@@ -1873,7 +1981,7 @@ export function OwnerMembersPage() {
             </div>
 
             {totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-zinc-800 bg-[#070709]/70 px-6 py-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800 bg-[#070709]/70 px-4 py-3 text-xs sm:px-6">
                 <span className="tabular-nums text-zinc-400">
                   Showing {(safePage - 1) * LEDGER_PAGE_SIZE + 1}–
                   {Math.min(safePage * LEDGER_PAGE_SIZE, filteredLedgerRows.length)} of{' '}
@@ -1884,7 +1992,7 @@ export function OwnerMembersPage() {
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 font-medium text-zinc-200 hover:border-zinc-700 disabled:opacity-40"
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 font-medium text-zinc-200 hover:border-zinc-700 disabled:opacity-40 sm:min-h-0 sm:px-3"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                     <span>Prev</span>
@@ -1893,7 +2001,7 @@ export function OwnerMembersPage() {
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 font-medium text-zinc-200 hover:border-zinc-700 disabled:opacity-40"
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 font-medium text-zinc-200 hover:border-zinc-700 disabled:opacity-40 sm:min-h-0 sm:px-3"
                   >
                     <span>Next</span>
                     <ChevronRight className="h-3.5 w-3.5" />
@@ -2126,37 +2234,37 @@ export function OwnerFacilityPage() {
       </div>
 
       {/* Facility Tab Bar + Collapsible Add Equipment Button */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <div
           role="tablist"
           aria-label="Facility views"
-          className="inline-flex rounded-xl border border-zinc-800 bg-zinc-950/90 p-1"
+          className="grid grid-cols-2 rounded-xl border border-zinc-800 bg-zinc-950/90 p-1 sm:inline-flex"
         >
           <button
             type="button"
             role="tab"
             aria-selected={facilityTab === 'equipment'}
             onClick={() => setFacilityTab('equipment')}
-            className={`rounded-lg px-4 py-2 text-xs uppercase tracking-wider transition ${
+            className={`min-h-[44px] rounded-lg px-2.5 py-2 text-[11px] uppercase tracking-wider transition sm:min-h-0 sm:px-4 sm:text-xs ${
               facilityTab === 'equipment'
                 ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 font-extrabold text-white shadow-md shadow-red-700/20'
                 : 'font-semibold text-zinc-400 hover:text-white'
             }`}
           >
-            Equipment Inventory ({equipmentList.length})
+            <span className="truncate">Equipment ({equipmentList.length})</span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={facilityTab === 'complaints'}
             onClick={() => setFacilityTab('complaints')}
-            className={`rounded-lg px-4 py-2 text-xs uppercase tracking-wider transition ${
+            className={`min-h-[44px] rounded-lg px-2.5 py-2 text-[11px] uppercase tracking-wider transition sm:min-h-0 sm:px-4 sm:text-xs ${
               facilityTab === 'complaints'
                 ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 font-extrabold text-white shadow-md shadow-red-700/20'
                 : 'font-semibold text-zinc-400 hover:text-white'
             }`}
           >
-            Complaint Triage ({complaints.length})
+            <span className="truncate">Triage ({complaints.length})</span>
           </button>
         </div>
 
@@ -2166,7 +2274,7 @@ export function OwnerFacilityPage() {
             setFacilityTab('equipment');
             setShowAddEquipmentForm((open) => !open);
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 sm:w-auto"
         >
           {showAddEquipmentForm ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
           <span>{showAddEquipmentForm ? 'Close Form' : 'Add Equipment'}</span>
@@ -2175,7 +2283,7 @@ export function OwnerFacilityPage() {
 
       {/* Collapsible Add Equipment Form */}
       {facilityTab === 'equipment' && showAddEquipmentForm && (
-        <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md">
+        <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold uppercase tracking-wider text-white">
@@ -2224,7 +2332,7 @@ export function OwnerFacilityPage() {
                   value={eqName}
                   onChange={(e) => setEqName(e.target.value)}
                   placeholder="Commercial Treadmill #1"
-                  className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-sm text-white placeholder-zinc-500 outline-none focus:border-red-600"
+                  className="min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-base text-white placeholder-zinc-500 outline-none focus:border-red-600 sm:text-sm"
                 />
               </div>
 
@@ -2233,7 +2341,7 @@ export function OwnerFacilityPage() {
                 <select
                   value={eqCategory}
                   onChange={(e) => setEqCategory(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-sm text-white outline-none focus:border-red-600"
+                  className="min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-base text-white outline-none focus:border-red-600 sm:text-sm"
                 >
                   <option value="Cardio">Cardio</option>
                   <option value="Free Weights">Free Weights</option>
@@ -2250,14 +2358,14 @@ export function OwnerFacilityPage() {
                   type="date"
                   value={eqPurchaseDate}
                   onChange={(e) => setEqPurchaseDate(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-sm text-white outline-none focus:border-red-600"
+                  className="min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-base text-white outline-none focus:border-red-600 sm:text-sm"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={addingEq || compressingAddPhoto}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-60"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-60"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>{addingEq ? 'Adding...' : 'Save Equipment'}</span>
@@ -2318,7 +2426,7 @@ export function OwnerFacilityPage() {
               return (
                 <div
                   key={eq.id}
-                  className="flex flex-col justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-5 shadow-md transition hover:border-red-600/40"
+                  className="flex flex-col justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-5"
                 >
                   {isEditing ? (
                     <div className="space-y-3">
@@ -2329,7 +2437,7 @@ export function OwnerFacilityPage() {
                           className="h-12 w-12 shrink-0 rounded-lg border border-zinc-700 object-cover"
                         />
                         <div className="min-w-0 flex-1">
-                          <label className="text-[10px] text-zinc-400">Name</label>
+                          <label className="text-[11px] text-zinc-400">Name</label>
                           <input
                             type="text"
                             value={editEqName}
@@ -2340,7 +2448,7 @@ export function OwnerFacilityPage() {
                       </div>
 
                       <div>
-                        <label className="text-[10px] text-zinc-400">Category</label>
+                        <label className="text-[11px] text-zinc-400">Category</label>
                         <select
                           value={editEqCategory}
                           onChange={(e) => setEditEqCategory(e.target.value)}
@@ -2421,7 +2529,7 @@ export function OwnerFacilityPage() {
                             </div>
                           </div>
                           <span
-                            className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${getEquipmentStatusBadge(eq.status)}`}
+                            className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${getEquipmentStatusBadge(eq.status)}`}
                           >
                             {eq.status.replace(/_/g, ' ')}
                           </span>
@@ -2465,7 +2573,7 @@ export function OwnerFacilityPage() {
                           type="button"
                           disabled={busyId === eq.id}
                           onClick={() => void handleServiceEquipment(eq)}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-[#070709] px-3 py-2 text-xs font-bold uppercase tracking-wider text-amber-400 transition hover:border-red-600/40 disabled:opacity-50"
+                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-[#070709] px-3 py-2 text-xs font-bold uppercase tracking-wider text-amber-400 transition hover:border-red-600/40 disabled:opacity-50"
                         >
                           <Wrench className="h-3.5 w-3.5" />
                           <span>Mark Serviced</span>
@@ -2473,7 +2581,7 @@ export function OwnerFacilityPage() {
                         <button
                           type="button"
                           onClick={() => startEditingEquipment(eq)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-[#070709] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-red-600/40 hover:text-white"
+                          className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-zinc-700 bg-[#070709] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-red-600/40 hover:text-white"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                           <span>Edit</span>
@@ -2483,7 +2591,7 @@ export function OwnerFacilityPage() {
                           disabled={busyId === eq.id}
                           onClick={() => setPendingDeleteEq(eq)}
                           aria-label={`Remove ${eq.name}`}
-                          className="inline-flex items-center justify-center rounded-lg border border-zinc-700 bg-[#070709] px-2.5 py-2 text-xs font-medium text-zinc-400 transition hover:border-red-500/50 hover:text-red-300 disabled:opacity-40"
+                          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-zinc-700 bg-[#070709] px-2.5 py-2 text-xs font-medium text-zinc-400 transition hover:border-red-500/50 hover:text-red-300 disabled:opacity-40"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -2501,7 +2609,7 @@ export function OwnerFacilityPage() {
       {/* Complaint Triage */}
       {facilityTab === 'complaints' && (
         <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/90 px-5 py-4 shadow-md">
+          <div className="flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/90 px-4 py-4 shadow-md sm:flex-row sm:flex-wrap sm:items-center sm:px-5">
             <div>
               <h2 className="text-sm font-bold uppercase tracking-wider text-white">
                 Complaint Triage
@@ -2511,11 +2619,11 @@ export function OwnerFacilityPage() {
               </p>
             </div>
 
-            <div className="inline-flex rounded-lg border border-zinc-800 bg-[#070709] p-1 text-xs">
+            <div className="grid grid-cols-2 rounded-lg border border-zinc-800 bg-[#070709] p-1 text-xs sm:inline-flex">
               <button
                 type="button"
                 onClick={() => setComplaintFilter('OPEN')}
-                className={`rounded-md px-3 py-1 font-bold uppercase tracking-wider transition ${
+                className={`min-h-[40px] rounded-md px-3 py-1 font-bold uppercase tracking-wider transition sm:min-h-0 ${
                   complaintFilter === 'OPEN'
                     ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 text-white'
                     : 'text-zinc-400 hover:text-white'
@@ -2526,7 +2634,7 @@ export function OwnerFacilityPage() {
               <button
                 type="button"
                 onClick={() => setComplaintFilter('ALL')}
-                className={`rounded-md px-3 py-1 font-bold uppercase tracking-wider transition ${
+                className={`min-h-[40px] rounded-md px-3 py-1 font-bold uppercase tracking-wider transition sm:min-h-0 ${
                   complaintFilter === 'ALL'
                     ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 text-white'
                     : 'text-zinc-400 hover:text-white'
@@ -2559,9 +2667,9 @@ export function OwnerFacilityPage() {
                     : 'border-l-indigo-400/50';
 
               return (
-              <div
-                key={complaint.id}
-                className={`flex flex-col justify-between gap-4 rounded-2xl border p-5 shadow-md transition sm:flex-row sm:items-start ${
+                <div
+                  key={complaint.id}
+                  className={`flex flex-col justify-between gap-4 rounded-2xl border p-4 shadow-md transition sm:flex-row sm:items-start sm:p-5 ${
                   isResolved
                     ? 'border-zinc-800/55 bg-zinc-900/55 opacity-80 hover:border-zinc-700/80'
                     : 'border-zinc-800/80 bg-zinc-900/90 hover:border-red-600/40'
@@ -2583,15 +2691,15 @@ export function OwnerFacilityPage() {
                   <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${getSeverityBadge(complaint.severity)}`}
+                        className={`rounded-full border px-2 py-0.5 text-[11px] uppercase tracking-wider ${getSeverityBadge(complaint.severity)}`}
                       >
                         {complaint.severity}
                       </span>
-                      <span className="tabular-nums rounded-full border border-zinc-700 bg-[#070709] px-2 py-0.5 text-[10px] font-bold text-zinc-200">
+                      <span className="tabular-nums rounded-full border border-zinc-700 bg-[#070709] px-2 py-0.5 text-[11px] font-bold text-zinc-200">
                         {complaint.priorityScore ?? 50}/100
                       </span>
                       <span
-                        className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${getComplaintStatusBadge(complaint.status)}`}
+                        className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${getComplaintStatusBadge(complaint.status)}`}
                       >
                         {complaint.status.replace(/_/g, ' ')}
                       </span>
@@ -2626,7 +2734,7 @@ export function OwnerFacilityPage() {
                       <div
                         className={`w-full space-y-1.5 rounded-xl border border-zinc-800/80 border-l-2 ${aiBorderAccent} bg-[#070709]/85 p-3 text-xs`}
                       >
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
                           ✦ AI Triage Note
                         </p>
                         {complaint.aiReason && (
@@ -2671,13 +2779,13 @@ export function OwnerFacilityPage() {
                 </div>
 
                 {!isResolved && (
-                  <div className="flex shrink-0 flex-wrap gap-2">
+                  <div className="flex w-full shrink-0 flex-wrap gap-2 sm:w-auto">
                     {complaint.status !== 'IN_PROGRESS' && (
                       <button
                         type="button"
                         disabled={busyId === complaint.id}
                         onClick={() => void handleUpdateComplaintStatus(complaint, 'IN_PROGRESS')}
-                        className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-amber-300 transition hover:bg-amber-500/20 disabled:opacity-50"
+                        className="min-h-[44px] flex-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-amber-300 transition hover:bg-amber-500/20 disabled:opacity-50 sm:min-h-0 sm:flex-initial"
                       >
                         In Progress
                       </button>
@@ -2686,7 +2794,7 @@ export function OwnerFacilityPage() {
                       type="button"
                       disabled={busyId === complaint.id}
                       onClick={() => void handleUpdateComplaintStatus(complaint, 'RESOLVED')}
-                      className="rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-sm shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50"
+                      className="min-h-[44px] flex-1 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-sm shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50 sm:min-h-0 sm:flex-initial"
                     >
                       Resolve
                     </button>

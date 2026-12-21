@@ -28,8 +28,8 @@ export function Footer({ variant = 'full' }: FooterProps) {
   }
 
   return (
-    <footer className="relative z-10 border-t border-white/10 bg-[#0a0a0d]">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
+    <footer className="relative z-10 border-t border-white/10 bg-[#0a0a0d] pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto max-w-7xl px-3.5 py-10 sm:px-6 sm:py-12">
         <div className="grid grid-cols-2 gap-8 lg:grid-cols-12 lg:items-start">
           {/* Col 1 — Brand */}
           <div className="col-span-2 space-y-3.5 lg:col-span-4">
@@ -50,14 +50,14 @@ export function Footer({ variant = 'full' }: FooterProps) {
             <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-zinc-500">
               Product
             </p>
-            <nav className="flex flex-col space-y-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              <Link to="/" className="inline-flex min-h-[36px] w-fit items-center transition hover:text-red-400">
+            <nav className="flex flex-col space-y-1 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              <Link to="/" className="inline-flex min-h-[44px] w-fit items-center transition hover:text-red-400">
                 Home
               </Link>
-              <Link to="/features" className="inline-flex min-h-[36px] w-fit items-center transition hover:text-red-400">
+              <Link to="/features" className="inline-flex min-h-[44px] w-fit items-center transition hover:text-red-400">
                 Features
               </Link>
-              <Link to="/pricing" className="inline-flex min-h-[36px] w-fit items-center transition hover:text-red-400">
+              <Link to="/pricing" className="inline-flex min-h-[44px] w-fit items-center transition hover:text-red-400">
                 Pricing
               </Link>
             </nav>
@@ -68,14 +68,14 @@ export function Footer({ variant = 'full' }: FooterProps) {
             <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-zinc-500">
               Clubs &amp; Support
             </p>
-            <nav className="flex flex-col space-y-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              <Link to="/about" className="inline-flex min-h-[36px] w-fit items-center transition hover:text-red-400">
+            <nav className="flex flex-col space-y-1 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              <Link to="/about" className="inline-flex min-h-[44px] w-fit items-center transition hover:text-red-400">
                 About
               </Link>
-              <Link to="/contact" className="inline-flex min-h-[36px] w-fit items-center transition hover:text-red-400">
+              <Link to="/contact" className="inline-flex min-h-[44px] w-fit items-center transition hover:text-red-400">
                 Contact
               </Link>
-              <Link to={portalHref} className="inline-flex min-h-[36px] w-fit items-center transition hover:text-red-400">
+              <Link to={portalHref} className="inline-flex min-h-[44px] w-fit items-center transition hover:text-red-400">
                 Open Portal
               </Link>
             </nav>
@@ -105,7 +105,7 @@ export function Footer({ variant = 'full' }: FooterProps) {
               <div className="pt-1">
                 <Link
                   to="/contact"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700/80 bg-[#070709] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-200 transition hover:border-red-500/50 hover:text-white"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-zinc-700/80 bg-[#070709] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-zinc-200 transition hover:border-red-500/50 hover:text-white sm:min-h-0 sm:w-auto sm:py-1.5"
                 >
                   <span>Send an inquiry</span>
                   <ArrowRight className="h-3 w-3 text-red-400" />

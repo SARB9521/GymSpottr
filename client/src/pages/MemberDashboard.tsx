@@ -273,7 +273,7 @@ export function MemberLayout() {
     : gym;
 
   return (
-    <div className="relative flex min-h-[100dvh] flex-col overflow-x-hidden pb-16 text-zinc-100 md:pb-0">
+    <div className="relative flex min-h-[100dvh] flex-col overflow-x-hidden pb-[calc(5.5rem+env(safe-area-inset-bottom))] text-zinc-100 md:pb-0">
       <img
         src="/gym-hero.jpg"
         alt=""
@@ -285,7 +285,7 @@ export function MemberLayout() {
       <Navbar />
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
 
-      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-3.5 py-4 sm:px-6 sm:py-6">
         {syncError && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/40 bg-red-600/15 px-4 py-3 text-xs text-red-200">
             <span>{syncError}</span>
@@ -564,7 +564,7 @@ export function MemberFloorPage() {
           className="pointer-events-none absolute left-1/2 top-1/2 h-[155%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2 select-none object-contain opacity-65"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070709]/85 via-black/35 to-[#070709]/80" />
-        <div className="relative z-10 flex w-full flex-col justify-between gap-4 p-6 sm:flex-row sm:items-end">
+        <div className="relative z-10 flex w-full flex-col justify-between gap-4 p-4 sm:flex-row sm:items-end sm:p-6">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-widest text-red-500">
               DAY BY DAY. REPS BY REPS. NEVER SKIP.
@@ -575,7 +575,7 @@ export function MemberFloorPage() {
           </div>
           <Link
             to="/member/pass"
-            className={`tabular-nums inline-flex w-fit items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-extrabold tracking-wider backdrop-blur-sm transition ${passCta.classes}`}
+            className={`tabular-nums inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-extrabold tracking-wider backdrop-blur-sm transition sm:w-fit ${passCta.classes}`}
           >
             {passCta.icon === 'clock' ? (
               <Clock className={`h-3.5 w-3.5 ${passCta.iconClass}`} />
@@ -594,7 +594,7 @@ export function MemberFloorPage() {
       <div
         role="tablist"
         aria-label="Member floor sections"
-        className="inline-flex flex-wrap gap-1.5 rounded-xl border border-zinc-800 bg-zinc-950/90 p-1.5"
+        className="flex w-full gap-1 overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-950/90 p-1 sm:inline-flex sm:w-auto sm:gap-1.5 sm:p-1.5"
       >
         {(
           [
@@ -612,14 +612,14 @@ export function MemberFloorPage() {
               role="tab"
               aria-selected={isActive}
               onClick={() => stopCameraAndSwitchTab(tab.id)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs uppercase tracking-wider transition ${
+              className={`inline-flex min-h-[44px] flex-1 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-center text-[11px] uppercase leading-tight tracking-wider transition sm:min-h-0 sm:flex-initial sm:px-4 sm:text-xs ${
                 isActive
                   ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 font-extrabold text-white shadow-md shadow-red-700/20'
                   : 'font-semibold text-zinc-400 hover:text-white'
               }`}
             >
-              <Icon className="h-3.5 w-3.5" />
-              <span>{tab.label}</span>
+              <Icon className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{tab.label}</span>
             </button>
           );
         })}
@@ -642,8 +642,8 @@ export function MemberFloorPage() {
 
           <div className="grid gap-6 lg:grid-cols-12">
         {/* Circular Live Occupancy Gauge */}
-        <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40 lg:col-span-6">
-          <div className="flex items-center justify-between">
+        <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6 lg:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
                 <Users className="h-4 w-4" />
@@ -657,7 +657,7 @@ export function MemberFloorPage() {
             </div>
             {crowdBadge && (
               <span
-                className={`rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${crowdBadge.classes}`}
+                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider ${crowdBadge.classes}`}
               >
                 {crowdBadge.label}
               </span>
@@ -706,11 +706,11 @@ export function MemberFloorPage() {
         </section>
 
         {/* Master QR Check-In / Check-Out */}
-        <section className="flex flex-col justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40 lg:col-span-6">
+        <section className="flex flex-col justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6 lg:col-span-6">
           <div>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
                   <QrCode className="h-4 w-4" />
                 </div>
                 <div>
@@ -724,7 +724,7 @@ export function MemberFloorPage() {
               <button
                 type="button"
                 onClick={() => (cameraActive ? void stopCamera() : void startCamera())}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider transition ${
+                className={`inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider transition sm:w-auto ${
                   cameraActive
                     ? 'border border-red-500/45 bg-red-600/20 text-red-300'
                     : 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 text-white shadow-lg shadow-red-700/20 hover:from-red-600 hover:to-red-400'
@@ -766,12 +766,12 @@ export function MemberFloorPage() {
                   value={manualQr}
                   onChange={(e) => setManualQr(e.target.value.toUpperCase())}
                   placeholder="GYM-XXXXXX"
-                  className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2.5 font-mono text-xs uppercase text-white placeholder-zinc-500 outline-none focus:border-red-600"
+                  className="min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2.5 font-mono text-base uppercase text-white placeholder-zinc-500 outline-none focus:border-red-600 sm:text-xs"
                 />
                 <button
                   type="submit"
                   disabled={scanning || !manualQr.trim()}
-                  className="min-h-[42px] shrink-0 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-md shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50"
+                  className="min-h-[44px] w-full shrink-0 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-md shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50 sm:w-auto"
                 >
                   {scanning ? 'Checking...' : 'Check In / Out'}
                 </button>
@@ -868,7 +868,7 @@ export function MemberPassPage() {
       {pendingRequests.length > 0 && (
         <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-amber-500/50 bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+            <span className="rounded-full border border-amber-500/50 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
               PENDING VERIFICATION
             </span>
             <p className="font-bold uppercase tracking-wider text-amber-300">
@@ -890,10 +890,10 @@ export function MemberPassPage() {
       ) : (
         <div className="grid gap-6 lg:grid-cols-12">
         {/* Digital Pass Card */}
-        <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40 lg:col-span-6">
+        <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6 lg:col-span-6">
           {primarySubscription ? (
             <>
-              <div className="rounded-xl border border-zinc-800 bg-gradient-to-br from-[#070709] via-zinc-900 to-red-950/35 p-5">
+              <div className="rounded-xl border border-zinc-800 bg-gradient-to-br from-[#070709] via-zinc-900 to-red-950/35 p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
@@ -905,7 +905,7 @@ export function MemberPassPage() {
                   </div>
                   <div className="flex flex-wrap items-center justify-end gap-1.5">
                     {pendingRequests.length > 0 && (
-                      <span className="rounded-full border border-amber-500/45 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                      <span className="rounded-full border border-amber-500/45 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
                         PENDING VERIFICATION
                       </span>
                     )}
@@ -938,7 +938,7 @@ export function MemberPassPage() {
                         primarySubscription.status === 'FROZEN') &&
                         passDaysLeft > 0 && (
                           <span
-                            className={`tabular-nums rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                            className={`tabular-nums rounded-full border px-2 py-0.5 text-[11px] font-bold ${
                               passDaysLeft <= 7
                                 ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
                                 : 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
@@ -969,7 +969,7 @@ export function MemberPassPage() {
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap gap-2.5">
+              <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
                 <button
                   type="button"
                   onClick={() =>
@@ -980,7 +980,7 @@ export function MemberPassPage() {
                       gym,
                     })
                   }
-                  className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-zinc-700/90 bg-[#070709] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-zinc-200 transition hover:border-red-500/50 hover:bg-zinc-900 hover:text-white"
+                  className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-zinc-700/90 bg-[#070709] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-zinc-200 transition hover:border-red-500/50 hover:bg-zinc-900 hover:text-white"
                 >
                   <Download className="h-3.5 w-3.5 text-zinc-400" />
                   <span>Download Receipt (PDF)</span>
@@ -991,7 +991,7 @@ export function MemberPassPage() {
                     type="button"
                     disabled={busyActionId === primarySubscription.id}
                     onClick={() => void handleToggleFreeze(primarySubscription)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-[#070709] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-zinc-200 transition hover:border-red-600/40 disabled:opacity-50"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-[#070709] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-zinc-200 transition hover:border-red-600/40 disabled:opacity-50"
                   >
                     {primarySubscription.status === 'ACTIVE' ? (
                       <>
@@ -1012,7 +1012,7 @@ export function MemberPassPage() {
             <div className="flex flex-col items-center justify-center py-8 text-center">
               <CreditCard className="h-8 w-8 text-red-500" />
               {pendingRequests.length > 0 && (
-                <span className="mt-3 rounded-full border border-amber-500/45 bg-amber-500/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                <span className="mt-3 rounded-full border border-amber-500/45 bg-amber-500/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
                   PENDING VERIFICATION
                 </span>
               )}
@@ -1029,7 +1029,7 @@ export function MemberPassPage() {
         </section>
 
         {/* Available Plans */}
-        <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40 lg:col-span-6">
+        <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6 lg:col-span-6">
           <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide text-white">
             Membership Plans (INR)
           </h2>
@@ -1057,7 +1057,7 @@ export function MemberPassPage() {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-sm font-semibold text-white">{plan.name}</h3>
-                        <span className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[10px] text-zinc-300">
+                        <span className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[11px] text-zinc-300">
                           {plan.maxFreezeDays}d freeze
                         </span>
                       </div>
@@ -1075,8 +1075,8 @@ export function MemberPassPage() {
                         onClick={() => openCheckoutForPlan(plan)}
                         className={
                           hasActivePass
-                            ? 'rounded-lg border border-red-600/45 bg-red-600/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-red-200 transition hover:border-red-500 hover:bg-red-600/20 hover:text-white'
-                            : 'rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-md shadow-red-700/20 transition hover:from-red-600 hover:to-red-400'
+                            ? 'min-h-[44px] rounded-lg border border-red-600/45 bg-red-600/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-red-200 transition hover:border-red-500 hover:bg-red-600/20 hover:text-white sm:min-h-0 sm:px-3.5 sm:py-1.5'
+                            : 'min-h-[44px] rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-md shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 sm:min-h-0 sm:px-3.5 sm:py-1.5'
                         }
                       >
                         {primarySubscription ? 'Renew' : 'Choose Plan'}
@@ -1094,12 +1094,75 @@ export function MemberPassPage() {
       {/* Receipt History */}
       {subscriptions.length > 0 && (
         <section className="overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/90 shadow-md">
-          <div className="border-b border-zinc-800 px-6 py-4">
+          <div className="border-b border-zinc-800 px-4 py-3.5 sm:px-6 sm:py-4">
             <h3 className="text-sm font-bold uppercase tracking-wider text-white">
               Payment &amp; Receipt History
             </h3>
           </div>
-          <div className="max-h-[300px] overflow-auto">
+
+          {/* Mobile Receipt Cards (< md) */}
+          <div className="max-h-[380px] divide-y divide-zinc-800/80 overflow-y-auto md:hidden">
+            {subscriptions.map((sub, idx) => (
+              <div
+                key={sub.id}
+                className={`space-y-2.5 p-4 text-xs ${
+                  idx % 2 === 0 ? 'bg-[#070709]/55' : 'bg-zinc-900/60'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-white">{sub.plan?.name ?? 'Plan'}</p>
+                    <p className="mt-0.5 font-mono text-[11px] text-zinc-400">
+                      {sub.receiptNumber} · {sub.paymentMethod ?? 'UPI'}
+                    </p>
+                  </div>
+                  <span className="tabular-nums shrink-0 text-sm font-bold text-amber-400">
+                    {formatInr(sub.amountPaid)}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    className={`rounded-full border px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider ${getSubscriptionBadge(sub.status)}`}
+                  >
+                    {sub.status === 'PENDING' ? 'PENDING VERIFICATION' : sub.status}
+                  </span>
+                  <span className="tabular-nums text-[11px] text-zinc-400">
+                    {new Date(sub.startDate).toLocaleDateString('en-IN')} –{' '}
+                    {new Date(sub.endDate).toLocaleDateString('en-IN')}
+                  </span>
+                </div>
+
+                {sub.utrReference && (
+                  <p className="font-mono text-[11px] text-zinc-400">UTR: {sub.utrReference}</p>
+                )}
+
+                {sub.status === 'PENDING' || sub.status === 'REJECTED' ? (
+                  <p className="text-[11px] text-zinc-500">
+                    {sub.status === 'PENDING' ? 'Awaiting owner approval' : 'Closed'}
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadReceiptPdf({
+                        subscription: sub,
+                        memberName: user?.fullName ?? 'Member',
+                        memberEmail: user?.email,
+                        gym,
+                      })
+                    }
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-[#070709] px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:border-red-600/40 hover:text-red-300"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Download PDF Receipt</span>
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden max-h-[300px] overflow-auto md:block">
             <table className="w-full text-left text-xs">
               <thead className="sticky top-0 z-10 border-b border-zinc-800 bg-[#070709] text-[11px] uppercase tracking-wider text-zinc-400">
                 <tr>
@@ -1125,14 +1188,14 @@ export function MemberPassPage() {
                     <td className="px-6 py-3.5 font-mono text-zinc-400">
                       <span>{sub.paymentMethod ?? 'UPI'}</span>
                       {sub.utrReference && (
-                        <span className="block text-[10px] text-zinc-500">
+                        <span className="block text-[11px] text-zinc-500">
                           UTR: {sub.utrReference}
                         </span>
                       )}
                     </td>
                     <td className="px-6 py-3.5">
                       <span
-                        className={`rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider ${getSubscriptionBadge(sub.status)}`}
+                        className={`rounded-full border px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider ${getSubscriptionBadge(sub.status)}`}
                       >
                         {sub.status === 'PENDING' ? 'PENDING VERIFICATION' : sub.status}
                       </span>
@@ -1315,18 +1378,18 @@ export function MemberEquipmentPage() {
       </div>
 
       {/* Segmented Facility Tab Bar + + Report Issue Toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <div
           role="tablist"
           aria-label="Member facility views"
-          className="inline-flex rounded-xl border border-zinc-800 bg-zinc-950/90 p-1"
+          className="grid grid-cols-2 rounded-xl border border-zinc-800 bg-zinc-950/90 p-1 sm:inline-flex"
         >
           <button
             type="button"
             role="tab"
             aria-selected={facilityTab === 'equipment'}
             onClick={() => setFacilityTab('equipment')}
-            className={`rounded-lg px-4 py-2 text-xs uppercase tracking-wider transition ${
+            className={`min-h-[44px] rounded-lg px-3 py-2 text-xs uppercase tracking-wider transition sm:min-h-0 sm:px-4 ${
               facilityTab === 'equipment'
                 ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 font-extrabold text-white shadow-md shadow-red-700/20'
                 : 'font-semibold text-zinc-400 hover:text-white'
@@ -1339,7 +1402,7 @@ export function MemberEquipmentPage() {
             role="tab"
             aria-selected={facilityTab === 'complaints'}
             onClick={() => setFacilityTab('complaints')}
-            className={`rounded-lg px-4 py-2 text-xs uppercase tracking-wider transition ${
+            className={`min-h-[44px] rounded-lg px-3 py-2 text-xs uppercase tracking-wider transition sm:min-h-0 sm:px-4 ${
               facilityTab === 'complaints'
                 ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-500 font-extrabold text-white shadow-md shadow-red-700/20'
                 : 'font-semibold text-zinc-400 hover:text-white'
@@ -1355,7 +1418,7 @@ export function MemberEquipmentPage() {
             setFacilityTab('complaints');
             setShowReportForm((open) => !open);
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 sm:w-auto"
         >
           {showReportForm ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
           <span>{showReportForm ? 'Close Form' : 'Report Issue'}</span>
@@ -1376,7 +1439,7 @@ export function MemberEquipmentPage() {
               {equipmentList.map((eq) => (
                 <div
                   key={eq.id}
-                  className="flex flex-col justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-5 shadow-md transition hover:border-red-600/40"
+                  className="flex flex-col justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-5"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
@@ -1394,7 +1457,7 @@ export function MemberEquipmentPage() {
                         </div>
                       </div>
                       <span
-                        className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${getEquipmentStatusBadge(eq.status)}`}
+                        className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${getEquipmentStatusBadge(eq.status)}`}
                       >
                         {eq.status.replace(/_/g, ' ')}
                       </span>
@@ -1436,7 +1499,7 @@ export function MemberEquipmentPage() {
                         setFacilityTab('complaints');
                         setShowReportForm(true);
                       }}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-400 transition hover:text-red-300"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-400 transition hover:text-red-300 sm:min-h-0"
                     >
                       <Wrench className="h-3.5 w-3.5" />
                       <span>Report issue →</span>
@@ -1453,7 +1516,7 @@ export function MemberEquipmentPage() {
       {facilityTab === 'complaints' && (
         <section className="space-y-6">
           {showReportForm && (
-            <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40">
+            <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6">
               <div className="mb-4 flex items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
@@ -1619,18 +1682,18 @@ export function MemberEquipmentPage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-end gap-3">
+              <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
                 <button
                   type="button"
                   onClick={() => setShowReportForm(false)}
-                  className="rounded-lg border border-zinc-800 bg-[#070709] px-4 py-2.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800"
+                  className="min-h-[44px] rounded-lg border border-zinc-800 bg-[#070709] px-4 py-2.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingComplaint || compressingPhoto}
-                  className="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-60"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-60"
                 >
                   {submittingComplaint ? 'Analyzing & Submitting...' : 'Submit Report'}
                 </button>
@@ -1644,7 +1707,7 @@ export function MemberEquipmentPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium text-zinc-200">Last logged ticket · Priority:</span>
                 <span
-                  className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${getSeverityBadge(lastLoggedComplaint.severity)}`}
+                  className={`rounded-full border px-2 py-0.5 text-[11px] uppercase tracking-wider ${getSeverityBadge(lastLoggedComplaint.severity)}`}
                 >
                   {lastLoggedComplaint.severity}
                 </span>
@@ -1665,8 +1728,8 @@ export function MemberEquipmentPage() {
           )}
 
           {/* Community Issue Feed */}
-          <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md sm:p-6">
+            <div className="mb-4 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <div>
                 <h3 className="text-sm font-bold uppercase tracking-wider text-white">
                   Community Issue Feed
@@ -1717,7 +1780,7 @@ export function MemberEquipmentPage() {
                   return (
                     <div
                       key={complaint.id}
-                      className="flex items-center justify-between gap-4 rounded-xl border border-zinc-800 bg-[#070709] p-4 transition hover:border-red-600/40"
+                      className="flex flex-col items-stretch justify-between gap-3 rounded-xl border border-zinc-800 bg-[#070709] p-4 transition hover:border-red-600/40 sm:flex-row sm:items-center sm:gap-4"
                     >
                       <div className="flex min-w-0 flex-1 items-start gap-3">
                         {complaint.equipment && (
@@ -1735,17 +1798,17 @@ export function MemberEquipmentPage() {
                         <div className="min-w-0 flex-1 space-y-1.5">
                           <div className="flex flex-wrap items-center gap-2">
                             <span
-                              className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${getSeverityBadge(complaint.severity)}`}
+                              className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${getSeverityBadge(complaint.severity)}`}
                             >
                               {complaint.severity}
                             </span>
                             {complaint.priorityScore !== undefined && (
-                              <span className="tabular-nums rounded-full border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[10px] font-semibold text-zinc-300">
+                              <span className="tabular-nums rounded-full border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[11px] font-semibold text-zinc-300">
                                 {complaint.priorityScore}/100
                               </span>
                             )}
                             <span
-                              className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${getComplaintStatusBadge(complaint.status)}`}
+                              className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${getComplaintStatusBadge(complaint.status)}`}
                             >
                               {complaint.status.replace(/_/g, ' ')}
                             </span>
@@ -1786,14 +1849,14 @@ export function MemberEquipmentPage() {
                         type="button"
                         disabled={!isOpen || Boolean(busyActionId) || complaint.hasUpvoted}
                         onClick={() => void handleUpvoteComplaint(complaint)}
-                        className={`flex shrink-0 flex-col items-center justify-center rounded-lg border px-3 py-2 transition ${
+                        className={`flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-lg border px-3 py-2 transition sm:min-h-0 sm:w-auto sm:flex-col sm:gap-0 ${
                           complaint.hasUpvoted
                             ? 'border-red-500/60 bg-red-600/15 text-red-300'
                             : 'border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-red-600/50 hover:text-red-300'
                         } disabled:cursor-default disabled:opacity-75`}
                       >
                         <span className="text-[11px] leading-none">▲</span>
-                        <span className="tabular-nums mt-1 text-xs font-semibold leading-none">
+                        <span className="tabular-nums text-xs font-semibold leading-none sm:mt-1">
                           {complaint.upvoteCount}
                         </span>
                       </button>
@@ -1904,7 +1967,7 @@ export function MemberCoachPage() {
       </div>
 
       {/* Compact BMI Calculator Card */}
-      <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-5 shadow-md transition hover:border-red-600/40">
+      <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-5">
         <div className="grid gap-4 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-3">
             <p className="text-[11px] font-bold uppercase tracking-widest text-red-500">
@@ -1927,7 +1990,7 @@ export function MemberCoachPage() {
                 max={260}
                 value={bmiHeightCm}
                 onChange={(e) => setBmiHeightCm(e.target.value)}
-                className="tabular-nums w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-sm text-white outline-none focus:border-red-600"
+                className="tabular-nums min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-base text-white outline-none focus:border-red-600 sm:text-sm"
               />
             </div>
             <div>
@@ -1941,15 +2004,15 @@ export function MemberCoachPage() {
                 step="0.5"
                 value={bmiWeightKg}
                 onChange={(e) => setBmiWeightKg(e.target.value)}
-                className="tabular-nums w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-sm text-white outline-none focus:border-red-600"
+                className="tabular-nums min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] px-3 py-2 text-base text-white outline-none focus:border-red-600 sm:text-sm"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-[#070709] px-4 py-3 lg:col-span-5">
+          <div className="flex flex-col items-stretch justify-between gap-3 rounded-xl border border-zinc-800 bg-[#070709] px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center lg:col-span-5">
             {bmiDetails ? (
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
                   Calculated BMI
                 </p>
                 <div className="mt-0.5 flex items-center gap-2.5">
@@ -1957,7 +2020,7 @@ export function MemberCoachPage() {
                     {bmiDetails.bmi}
                   </span>
                   <span
-                    className={`rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${bmiDetails.badgeClass}`}
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider ${bmiDetails.badgeClass}`}
                   >
                     {bmiDetails.category}
                   </span>
@@ -1971,7 +2034,7 @@ export function MemberCoachPage() {
               type="button"
               disabled={!bmiDetails}
               onClick={handlePrefillPlanFromBmi}
-              className="rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-md shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-40"
+              className="min-h-[44px] w-full rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-md shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-40 sm:w-auto"
             >
               Ask Coach for a plan
             </button>

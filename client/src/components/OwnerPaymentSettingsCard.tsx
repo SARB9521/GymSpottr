@@ -90,7 +90,7 @@ export function OwnerPaymentSettingsCard({
     : '';
 
   return (
-    <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md">
+    <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md sm:p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-600/35 bg-red-600/10 text-red-500">
@@ -125,7 +125,7 @@ export function OwnerPaymentSettingsCard({
                 value={upiId}
                 onChange={(e) => setUpiId(e.target.value)}
                 placeholder="e.g., ironforge@okaxis"
-                className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-sm text-white placeholder-zinc-500 outline-none focus:border-red-600"
+                className="min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-base text-white placeholder-zinc-500 outline-none focus:border-red-600 sm:text-sm"
               />
             </div>
 
@@ -138,7 +138,7 @@ export function OwnerPaymentSettingsCard({
                 value={upiPayeeName}
                 onChange={(e) => setUpiPayeeName(e.target.value)}
                 placeholder={gym?.name ?? 'Gym / Account Holder Name'}
-                className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-sm text-white placeholder-zinc-500 outline-none focus:border-red-600"
+                className="min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-base text-white placeholder-zinc-500 outline-none focus:border-red-600 sm:text-sm"
               />
             </div>
           </div>
@@ -156,9 +156,9 @@ export function OwnerPaymentSettingsCard({
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2.5">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-700 bg-[#070709] px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-red-600/50 hover:text-white">
+              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-zinc-700 bg-[#070709] px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:border-red-600/50 hover:text-white">
                 <Camera className="h-3.5 w-3.5 text-red-500" />
                 <span>
                   {compressingQr
@@ -180,7 +180,7 @@ export function OwnerPaymentSettingsCard({
                 <button
                   type="button"
                   onClick={() => setPaymentQrUrl('')}
-                  className="inline-flex items-center gap-1 rounded-md border border-zinc-700 px-2.5 py-1.5 text-xs text-zinc-300 hover:border-red-500/50 hover:text-red-300"
+                  className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-zinc-700 px-3 py-2 text-xs text-zinc-300 hover:border-red-500/50 hover:text-red-300"
                 >
                   <X className="h-3.5 w-3.5" />
                   <span>Remove QR</span>
@@ -191,7 +191,7 @@ export function OwnerPaymentSettingsCard({
             <button
               type="submit"
               disabled={saving || compressingQr}
-              className="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50"
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 disabled:opacity-50 sm:w-auto"
             >
               {saving ? 'Saving...' : 'Save Payment Settings'}
             </button>

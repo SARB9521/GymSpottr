@@ -58,7 +58,7 @@ export function ContactPage() {
     <div className="bg-[#070709] text-zinc-100">
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
 
-      <div className="mx-auto max-w-7xl space-y-10 px-4 py-16 sm:px-6">
+      <div className="mx-auto max-w-7xl space-y-8 px-3.5 py-10 sm:space-y-10 sm:px-6 sm:py-16">
         <div className="max-w-2xl space-y-3">
           <p className="text-xs font-bold uppercase tracking-widest text-red-500">Contact</p>
           <h1 className="font-display text-3xl font-black uppercase italic tracking-tight text-white sm:text-5xl">
@@ -104,7 +104,7 @@ export function ContactPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md lg:col-span-7">
+          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md sm:p-6 lg:col-span-7">
             <h2 className="text-sm font-bold uppercase tracking-wider text-white">
               Send a message
             </h2>
@@ -118,7 +118,7 @@ export function ContactPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Arjun Mehta"
-                    className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-sm text-white placeholder-zinc-500 outline-none focus:border-red-600"
+                    className="min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-base text-white placeholder-zinc-500 outline-none focus:border-red-600 sm:text-sm"
                   />
                 </div>
 
@@ -130,7 +130,7 @@ export function ContactPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="arjun@club.in"
-                    className="w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-sm text-white placeholder-zinc-500 outline-none focus:border-red-600"
+                    className="min-h-[44px] w-full rounded-lg border border-zinc-800 bg-[#070709] px-3.5 py-2 text-base text-white placeholder-zinc-500 outline-none focus:border-red-600 sm:text-sm"
                   />
                 </div>
               </div>
@@ -179,7 +179,7 @@ export function ContactPage() {
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 sm:w-auto"
               >
                 <Send className="h-3.5 w-3.5" />
                 <span>Send message</span>

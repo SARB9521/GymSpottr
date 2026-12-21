@@ -147,7 +147,7 @@ export function LandingPage() {
           className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-b from-transparent via-black/45 to-[#070709]"
         />
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:py-20">
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-3.5 py-8 sm:px-6 sm:py-10 lg:py-20">
           <div className="grid items-center gap-8 sm:gap-12 lg:grid-cols-12">
             {/* Left Column */}
             <div className="space-y-5 sm:space-y-6 lg:col-span-6">
@@ -184,7 +184,7 @@ export function LandingPage() {
 
             {/* Right Column: Glowing Circular Crowd Meter & Digital Pass */}
             <div className="lg:col-span-6">
-              <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/85 p-5 shadow-2xl backdrop-blur-md transition hover:border-red-600/40">
+              <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/85 p-4 shadow-2xl backdrop-blur-md transition hover:border-red-600/40 sm:p-5">
                 {/* Preview Top Bar */}
                 <div className="flex items-center justify-between border-b border-zinc-800 pb-3.5">
                   <div className="flex items-center gap-2">
@@ -193,7 +193,7 @@ export function LandingPage() {
                       Club Floor · Live Telemetry
                     </span>
                   </div>
-                  <span className="rounded-full border border-red-600/40 bg-red-600/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-red-300">
+                  <span className="rounded-full border border-red-600/40 bg-red-600/15 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-red-300">
                     MODERATE LOAD
                   </span>
                 </div>
@@ -218,7 +218,7 @@ export function LandingPage() {
                     <div className="rounded-xl border border-zinc-800/80 bg-[#070709]/90 p-4">
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-zinc-400">Digital Pass</span>
-                        <span className="rounded-full border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-400">
+                        <span className="rounded-full border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-400">
                           ACTIVE
                         </span>
                       </div>
@@ -262,7 +262,7 @@ export function LandingPage() {
 
       {/* Role-Based Features Toggle */}
       <section className="relative z-10 bg-[#070709]">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+        <div className="mx-auto max-w-7xl px-3.5 py-12 sm:px-6 sm:py-20">
           <div className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-red-500">
@@ -325,7 +325,7 @@ export function LandingPage() {
               return (
                 <div
                   key={feat.title}
-                  className={`rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40 ${
+                  className={`rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6 ${
                     spanFullRow ? 'sm:col-span-2' : ''
                   }`}
                 >
@@ -347,7 +347,7 @@ export function LandingPage() {
 
       {/* How It Works: 3-Step Daily Flow */}
       <section className="relative z-10 bg-[#070709]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <div className="mx-auto max-w-7xl px-3.5 py-12 sm:px-6 sm:py-16">
           <div className="mb-8 max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-widest text-red-500">
               HOW IT WORKS
@@ -363,7 +363,7 @@ export function LandingPage() {
               return (
                 <div
                   key={item.step}
-                  className="relative rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-6 shadow-md transition hover:border-red-600/40"
+                  className="relative rounded-xl border border-zinc-800/80 bg-zinc-900/90 p-4 shadow-md transition hover:border-red-600/40 sm:p-6"
                 >
                   <div className="mb-4 flex items-center justify-between">
                     <span className="font-display text-3xl font-black italic tracking-tight text-red-500 tabular-nums">
@@ -388,8 +388,8 @@ export function LandingPage() {
 
       {/* AI Fitness Coach Spotlight */}
       <section className="relative z-10 bg-[#070709]">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-          <div className="grid items-center gap-8 rounded-2xl border border-red-500/25 bg-zinc-900/90 p-6 shadow-xl shadow-red-950/20 sm:p-8 lg:grid-cols-12">
+        <div className="mx-auto max-w-7xl px-3.5 py-12 sm:px-6 sm:py-20">
+          <div className="grid items-center gap-6 rounded-2xl border border-red-500/25 bg-zinc-900/90 p-4 shadow-xl shadow-red-950/20 sm:gap-8 sm:p-8 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-red-400">
                 <Sparkles className="h-3.5 w-3.5" />
@@ -407,7 +407,7 @@ export function LandingPage() {
               <div className="pt-1">
                 <Link
                   to="/register"
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/20 transition hover:from-red-600 hover:to-red-400 sm:w-auto"
                 >
                   <span>Create Member Account</span>
                   <ArrowRight className="h-4 w-4" />
@@ -429,7 +429,7 @@ export function LandingPage() {
                       <p className="text-[11px] text-zinc-400">Training &amp; Nutrition</p>
                     </div>
                   </div>
-                  <span className="rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-400">
+                  <span className="rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-red-400">
                     Live Q&amp;A
                   </span>
                 </div>
@@ -469,8 +469,8 @@ export function LandingPage() {
 
       {/* Bottom CTA Band */}
       <section className="relative z-10 bg-[#070709]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-          <div className="relative overflow-hidden rounded-2xl border border-red-600/35 bg-zinc-900/90 px-6 py-10 text-center shadow-xl shadow-red-950/25 sm:px-10">
+        <div className="mx-auto max-w-7xl px-3.5 py-12 sm:px-6 sm:py-16">
+          <div className="relative overflow-hidden rounded-2xl border border-red-600/35 bg-zinc-900/90 px-4 py-8 text-center shadow-xl shadow-red-950/25 sm:px-10 sm:py-10">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute left-1/2 top-0 h-32 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-600/20 blur-3xl"
@@ -483,17 +483,17 @@ export function LandingPage() {
                 Live floor occupancy, zero-fee direct UPI billing, and smart split-shift check-ins
                 — built for modern Indian gyms.
               </p>
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <div className="flex flex-col items-stretch justify-center gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   to={portalHref}
-                  className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/25 transition hover:from-red-600 hover:to-red-400"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-red-700 via-red-600 to-red-500 px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-red-700/25 transition hover:from-red-600 hover:to-red-400 sm:w-auto"
                 >
                   <span>Open Portal</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   to="/contact"
-                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-700/80 bg-[#070709]/90 px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-zinc-100 transition hover:border-red-600/40 hover:text-white"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-zinc-700/80 bg-[#070709]/90 px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-zinc-100 transition hover:border-red-600/40 hover:text-white sm:w-auto"
                 >
                   <span>Contact Us</span>
                 </Link>

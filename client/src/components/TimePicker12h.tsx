@@ -101,7 +101,7 @@ export function TimePicker12h({
           onChange={(e) => handleHourChange(e.target.value)}
           onBlur={handleHourBlur}
           placeholder="12"
-          className="tabular-nums w-11 rounded-md border border-zinc-800/90 bg-zinc-900/90 py-1.5 text-center text-xs font-bold text-white placeholder:text-zinc-600 outline-none transition focus:border-red-500 focus:bg-zinc-900 disabled:opacity-50"
+          className="tabular-nums min-h-[38px] w-12 rounded-md border border-zinc-800/90 bg-zinc-900/90 py-1.5 text-center text-base font-bold text-white placeholder:text-zinc-600 outline-none transition focus:border-red-500 focus:bg-zinc-900 disabled:opacity-50 sm:min-h-0 sm:w-11 sm:text-xs"
         />
 
         <span className="text-xs font-bold text-zinc-500 select-none" aria-hidden="true">
@@ -123,7 +123,7 @@ export function TimePicker12h({
           onChange={(e) => handleMinuteChange(e.target.value)}
           onBlur={handleMinuteBlur}
           placeholder="00"
-          className="tabular-nums w-11 rounded-md border border-zinc-800/90 bg-zinc-900/90 py-1.5 text-center text-xs font-bold text-white placeholder:text-zinc-600 outline-none transition focus:border-red-500 focus:bg-zinc-900 disabled:opacity-50"
+          className="tabular-nums min-h-[38px] w-12 rounded-md border border-zinc-800/90 bg-zinc-900/90 py-1.5 text-center text-base font-bold text-white placeholder:text-zinc-600 outline-none transition focus:border-red-500 focus:bg-zinc-900 disabled:opacity-50 sm:min-h-0 sm:w-11 sm:text-xs"
         />
 
         <span className="mx-0.5 h-5 w-px bg-zinc-800" aria-hidden="true" />
@@ -142,7 +142,7 @@ export function TimePicker12h({
                 disabled={disabled}
                 aria-pressed={isSelected}
                 onClick={() => handlePeriodChange(meridiem)}
-                className={`rounded px-2 py-1 text-[11px] font-extrabold uppercase tracking-wider transition disabled:opacity-50 ${
+                className={`min-h-[36px] rounded px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider transition disabled:opacity-50 sm:min-h-0 sm:px-2 ${
                   isSelected
                     ? 'bg-gradient-to-r from-red-700 to-red-500 text-white shadow-sm'
                     : 'text-zinc-400 hover:text-white'
